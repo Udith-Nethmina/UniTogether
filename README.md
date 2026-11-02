@@ -1,4 +1,4 @@
-# 🎓 UniTogether — "Watch Together" Web Application
+# 🎓 UniTogether  "Watch Together" Web Application
 
 <div align="center">
 
