@@ -49,19 +49,6 @@
   --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Dark Theme Overrides */
-[data-bs-theme="dark"] {
-  --bg-app: #0b0f19;
-  --bg-card: #151d30;
-  --bg-card-subtle: #1c2742;
-  --bg-input: #101626;
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
-  --text-light: #64748b;
-  --border-color: #263353;
-  --border-focus: #ef4444;
-  --shadow-card: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
-}
 
 /* Base Setup */
 * {
@@ -234,28 +221,6 @@ body.auth-page-body {
   background-color: rgba(255, 255, 255, 0.15);
 }
 
-/* Theme Toggle Button */
-.btn-theme-toggle {
-  background: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  color: #ffffff;
-  border-radius: var(--radius-full);
-  width: 34px;
-  height: 34px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: var(--transition);
-}
-
-.btn-theme-toggle:hover {
-  background: rgba(255, 255, 255, 0.28);
-  color: #ffffff;
-  transform: rotate(15deg);
-}
-
 /* ==========================================================================
    Central Auth Card (Matching Screenshot Pixel-Perfect)
    ========================================================================== */
@@ -388,9 +353,6 @@ body.auth-page-body {
 .auth-form-area::-webkit-scrollbar-thumb {
   background: rgba(0, 0, 0, 0.15);
   border-radius: 4px;
-}
-[data-bs-theme="dark"] .auth-form-area::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
 }
 
 .auth-header-title {
@@ -599,11 +561,6 @@ select.input-custom {
   padding-right: 1.5rem;
 }
 
-[data-bs-theme="dark"] select.input-custom option {
-  background-color: var(--bg-card);
-  color: var(--text-main);
-}
-
 /* Custom Checkbox */
 .custom-checkbox-wrapper {
   display: flex;
@@ -693,17 +650,6 @@ select.input-custom {
   color: #723b00;
   border-color: #f59e0b;
   transform: translateY(-1px);
-}
-
-[data-bs-theme="dark"] .btn-guest-action {
-  background: #2a2210;
-  color: #ffd43f;
-  border-color: #614605;
-}
-
-[data-bs-theme="dark"] .btn-guest-action:hover {
-  background: #3b2f13;
-  color: #ffe066;
 }
 
 /* ==========================================================================

@@ -8,7 +8,6 @@
 // ============================================================================
 
 const AppState = {
-  theme: localStorage.getItem('unitogether_theme') || 'light',
   currentUser: JSON.parse(localStorage.getItem('unitogether_user')) || {
     name: 'Yasaru Bandara',
     email: 'yasaru@university.ac.lk',
@@ -31,43 +30,15 @@ const AppState = {
 };
 
 // ============================================================================
-// Initialization & Theme Handling
+// Initialization
 // ============================================================================
 
 document.addEventListener('DOMContentLoaded', () => {
-  initTheme();
   initAuthPage();
   initHubPage();
   initRoomPage();
   initProfilePage();
 });
-
-function initTheme() {
-  document.documentElement.setAttribute('data-bs-theme', AppState.theme);
-  updateThemeIcon();
-
-  const toggleBtns = document.querySelectorAll('#themeToggleBtn');
-  toggleBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      AppState.theme = AppState.theme === 'light' ? 'dark' : 'light';
-      localStorage.setItem('unitogether_theme', AppState.theme);
-      document.documentElement.setAttribute('data-bs-theme', AppState.theme);
-      updateThemeIcon();
-      showToast(`Switched to ${AppState.theme} mode`);
-    });
-  });
-}
-
-function updateThemeIcon() {
-  const icons = document.querySelectorAll('#themeIcon');
-  icons.forEach(icon => {
-    if (AppState.theme === 'dark') {
-      icon.className = 'bi bi-sun-fill text-warning';
-    } else {
-      icon.className = 'bi bi-moon-stars-fill text-white';
-    }
-  });
-}
 
 // ============================================================================
 // Toast Notification Utility
