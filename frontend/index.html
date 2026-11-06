@@ -26,7 +26,7 @@
   <!-- Custom Stylesheet -->
   <link rel="stylesheet" href="./css/style.css">
 </head>
-<body>
+<body class="auth-page-body">
 
   <!-- Top Global Header Bar (Faithful to Interface Mockup) -->
   <header class="uni-navbar d-flex align-items-center justify-content-between">
@@ -195,57 +195,69 @@
 
           <!-- Sign Up Form Pane (Hidden by Default) -->
           <form id="signupForm" style="display: none;" novalidate>
-            <!-- Full Name -->
-            <div class="form-group-custom">
-              <label for="signupFullName" class="form-label-custom">Full Name</label>
-              <div class="input-icon-wrapper">
-                <span class="input-icon-prefix">
-                  <i class="bi bi-person"></i>
-                </span>
-                <input type="text" class="input-custom" id="signupFullName" placeholder="e.g. Yasaru Bandara" required>
+            <div class="row g-2">
+              <!-- Full Name -->
+              <div class="col-sm-6">
+                <div class="form-group-custom">
+                  <label for="signupFullName" class="form-label-custom">Full Name</label>
+                  <div class="input-icon-wrapper">
+                    <span class="input-icon-prefix">
+                      <i class="bi bi-person"></i>
+                    </span>
+                    <input type="text" class="input-custom" id="signupFullName" placeholder="e.g. Yasaru Bandara" required>
+                  </div>
+                </div>
+              </div>
+
+              <!-- University Email -->
+              <div class="col-sm-6">
+                <div class="form-group-custom">
+                  <label for="signupEmail" class="form-label-custom">Student Email</label>
+                  <div class="input-icon-wrapper">
+                    <span class="input-icon-prefix">
+                      <i class="bi bi-mortarboard"></i>
+                    </span>
+                    <input type="email" class="input-custom" id="signupEmail" placeholder="student@university.ac.lk" required>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <!-- University Email -->
-            <div class="form-group-custom">
-              <label for="signupEmail" class="form-label-custom">Student / University Email</label>
-              <div class="input-icon-wrapper">
-                <span class="input-icon-prefix">
-                  <i class="bi bi-mortarboard"></i>
-                </span>
-                <input type="email" class="input-custom" id="signupEmail" placeholder="student@university.ac.lk" required>
+            <div class="row g-2">
+              <!-- Faculty Selection -->
+              <div class="col-sm-6">
+                <div class="form-group-custom">
+                  <label for="signupFaculty" class="form-label-custom">Faculty / Discipline</label>
+                  <div class="input-icon-wrapper">
+                    <span class="input-icon-prefix">
+                      <i class="bi bi-buildings"></i>
+                    </span>
+                    <select class="input-custom" id="signupFaculty" required>
+                      <option value="Computing & IT" selected>Computing & IT</option>
+                      <option value="Engineering">Engineering</option>
+                      <option value="Business Management">Business & Management</option>
+                      <option value="Medicine & Health">Medicine & Health</option>
+                      <option value="Science & Math">Science</option>
+                      <option value="Arts & Humanities">Arts & Design</option>
+                    </select>
+                  </div>
+                </div>
               </div>
-            </div>
 
-            <!-- Faculty Selection -->
-            <div class="form-group-custom">
-              <label for="signupFaculty" class="form-label-custom">Faculty / Discipline</label>
-              <div class="input-icon-wrapper">
-                <span class="input-icon-prefix">
-                  <i class="bi bi-buildings"></i>
-                </span>
-                <select class="input-custom" id="signupFaculty" required>
-                  <option value="Computing & IT" selected>Faculty of Computing & Information Technology</option>
-                  <option value="Engineering">Faculty of Engineering</option>
-                  <option value="Business Management">Faculty of Business & Management</option>
-                  <option value="Medicine & Health">Faculty of Medicine & Health Sciences</option>
-                  <option value="Science & Math">Faculty of Science</option>
-                  <option value="Arts & Humanities">Faculty of Arts & Design</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- Password -->
-            <div class="form-group-custom">
-              <label for="signupPassword" class="form-label-custom">Choose Password</label>
-              <div class="input-icon-wrapper">
-                <span class="input-icon-prefix">
-                  <i class="bi bi-shield-lock"></i>
-                </span>
-                <input type="password" class="input-custom" id="signupPassword" placeholder="Minimum 6 characters" required>
-                <button type="button" class="input-icon-suffix" id="toggleSignupPasswordBtn">
-                  <i class="bi bi-eye"></i>
-                </button>
+              <!-- Password -->
+              <div class="col-sm-6">
+                <div class="form-group-custom">
+                  <label for="signupPassword" class="form-label-custom">Choose Password</label>
+                  <div class="input-icon-wrapper">
+                    <span class="input-icon-prefix">
+                      <i class="bi bi-shield-lock"></i>
+                    </span>
+                    <input type="password" class="input-custom" id="signupPassword" placeholder="Min 6 chars" required>
+                    <button type="button" class="input-icon-suffix" id="toggleSignupPasswordBtn">
+                      <i class="bi bi-eye"></i>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
 
