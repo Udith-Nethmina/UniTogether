@@ -1,443 +1,867 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="light">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Watch Party Hub - UniTogether</title>
-  <meta name="description" content="Discover and join active university watch parties, study sessions, and live lecture syncs on UniTogether.">
-  
+  <title>Manage Rooms — UniTogether</title>
   <link rel="icon" type="image/png" href="../assets/images/Web site mainLogo.png">
+  
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  
+  <!-- Bootstrap 5.3 CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css">
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ========================================================
+       TOP NAVBAR (FAITHFUL TO HOMEPAGE)
+       ======================================================== */
+    .uni-navbar {
+      height: 54px;
+      background-color: #dc2626;
+      border-bottom: 1px solid #b91c1c;
+      position: sticky;
+      top: 0;
+      z-index: 1030;
+      padding: 0 28px;
+    }
+
+    .brand-title {
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      text-decoration: none;
+    }
+
+    .brand-title .uni-part { color: #ffffff; }
+    .brand-title .together-part { color: #facc15; }
+
+    .nav-center-links a {
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      color: #ffffff;
+      transition: opacity 0.15s;
+    }
+
+    .nav-center-links a.active {
+      color: #facc15;
+    }
+
+    .nav-center-links a:hover {
+      opacity: 0.85;
+    }
+
+    .btn-sign-in {
+      background-color: #facc15;
+      color: #450a0a;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding: 6px 18px;
+      border-radius: 9999px;
+      border: none;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .btn-sign-in:hover {
+      background-color: #eab308;
+      color: #450a0a;
+    }
+
+    /* ========================================================
+       MAIN MANAGE ROOMS CONTENT
+       ======================================================== */
+    .manage-rooms-main {
+      flex: 1;
+      padding: 44px 20px 60px;
+    }
+
+    .manage-container {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    /* Page Header Row */
+    .manage-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .manage-title {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .manage-subtitle {
+      font-size: 14.5px;
+      color: #64748b;
+      margin: 0;
+    }
+
+    .btn-add-room {
+      background-color: #f59e0b;
+      color: #0f172a;
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 10px 22px;
+      border-radius: 10px;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.25);
+      transition: background-color 0.15s, transform 0.15s;
+    }
+
+    .btn-add-room:hover {
+      background-color: #d97706;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    /* Filter & Search Bar */
+    .filter-search-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .filter-tabs-pillbox {
+      background-color: #f1f5f9;
+      padding: 4px 5px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .filter-tab-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #64748b;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-tab-btn:hover {
+      color: #0f172a;
+    }
+
+    .filter-tab-btn.active {
+      background-color: #ffffff;
+      color: #0f172a;
+      font-weight: 700;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    .search-input-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .search-input-field {
+      width: 100%;
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 9999px;
+      padding: 8px 16px 8px 38px;
+      font-size: 13px;
+      color: #0f172a;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .search-input-field:focus {
+      border-color: #dc2626;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+    }
+
+    .search-input-field::placeholder {
+      color: #94a3b8;
+    }
+
+    /* Room Cards Grid */
+    .room-card-box {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 22px 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .room-card-box:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+      border-color: #cbd5e1;
+    }
+
+    .room-card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    /* Badges */
+    .live-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #fef2f2;
+      border: 1px solid #fee2e2;
+      color: #ef4444;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3.5px 10px;
+      border-radius: 9999px;
+    }
+
+    .live-pulse-dot {
+      width: 6.5px;
+      height: 6.5px;
+      background-color: #ef4444;
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: 0 0 6px #ef4444;
+    }
+
+    .upcoming-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #fffbeb;
+      border: 1px solid #fef3c7;
+      color: #d97706;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3.5px 10px;
+      border-radius: 9999px;
+    }
+
+    .category-tag {
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .category-tag.yt { color: #dc2626; }
+    .category-tag.mit { color: #d97706; }
+    .category-tag.club { color: #d97706; }
+
+    /* Card Content */
+    .room-card-title {
+      font-size: 17.5px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .room-card-meta {
+      font-size: 12.5px;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 22px;
+    }
+
+    .room-card-meta i {
+      font-size: 13px;
+    }
+
+    /* Action Row */
+    .room-card-actions {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-join-red {
+      flex: 1;
+      background-color: #dc2626;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8.5px 16px;
+      border-radius: 8px;
+      border: none;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    .btn-join-red:hover {
+      background-color: #b91c1c;
+      color: #ffffff;
+    }
+
+    .btn-start-yellow {
+      flex: 1;
+      background-color: #fef08a;
+      border: 1px solid #fde047;
+      color: #713f12;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8.5px 16px;
+      border-radius: 8px;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    .btn-start-yellow:hover {
+      background-color: #fde047;
+      color: #713f12;
+    }
+
+    .btn-icon-action {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background-color: #ffffff;
+      color: #64748b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-icon-action:hover {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+
+    /* Bottom Host Callout Card */
+    .host-banner-card {
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 16px;
+      background-color: #ffffff;
+      padding: 22px 28px;
+      margin-top: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .host-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .host-banner-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background-color: #fef2f2;
+      color: #ef4444;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .host-banner-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+
+    .host-banner-desc {
+      font-size: 13px;
+      color: #64748b;
+      margin: 0;
+    }
+
+    .btn-launch-dark {
+      background-color: #0f172a;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9.5px 22px;
+      border-radius: 8px;
+      border: none;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .btn-launch-dark:hover {
+      background-color: #1e293b;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    /* ========================================================
+       FOOTER (EXACT HOMEPAGE FOOTER)
+       ======================================================== */
+    .footer-section {
+      background-color: #b91c1c;
+      color: #ffffff;
+      padding: 50px 20px 24px;
+      margin-top: auto;
+    }
+
+    .footer-brand-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-brand-title .uni-part { color: #ffffff; }
+    .footer-brand-title .together-part { color: #facc15; }
+
+    .footer-logo-badge {
+      width: 28px;
+      height: 28px;
+      background-color: #ffffff;
+      border-radius: 6px;
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .footer-logo-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .footer-desc {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.85);
+      line-height: 1.5;
+      max-width: 320px;
+    }
+
+    .footer-col-heading {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .footer-links-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-links-list a {
+      color: rgba(255, 255, 255, 0.85);
+      text-decoration: none;
+      font-size: 12.5px;
+      transition: color 0.15s;
+    }
+
+    .footer-links-list a:hover {
+      color: #facc15;
+    }
+
+    .footer-bottom-copy {
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      margin-top: 36px;
+      padding-top: 18px;
+      text-align: left;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.7);
+    }
+  </style>
 </head>
 <body>
 
-  <!-- Top Global Header -->
+  <!-- ========================================================
+       1. TOP NAVBAR
+       ======================================================== -->
   <header class="uni-navbar d-flex align-items-center justify-content-between">
-    <div class="d-flex align-items-center gap-3">
-      <a href="../index.html" class="brand-wrapper" title="UniTogether Home">
-        <div class="brand-logo-badge">
-          <img src="../assets/images/Web site mainLogo.png" alt="UniTogether Logo">
-        </div>
-        <div class="brand-title">
-          <span class="uni-txt">Uni</span><span class="together-txt">Together</span>
-        </div>
-      </a>
+    <a href="../index.html" class="brand-title d-flex align-items-center">
+      <span class="uni-part">Uni</span><span class="together-part">Together</span>
+    </a>
 
-      <nav class="d-none d-md-flex align-items-center gap-1 ms-3">
-        <a href="rooms.html" class="nav-link-custom active">
-          <i class="bi bi-compass"></i> Explore Hub
-        </a>
-        <a href="room.html" class="nav-link-custom">
-          <i class="bi bi-broadcast"></i> Live Watch Room
-        </a>
-        <a href="profile.html" class="nav-link-custom">
-          <i class="bi bi-person-circle"></i> Student Profile
-        </a>
-      </nav>
-    </div>
+    <nav class="nav-center-links d-none d-md-flex align-items-center gap-4">
+      <a href="../index.html">Home</a>
+      <a href="rooms.html" class="active">Manage Rooms</a>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#how-it-works">How It Works</a>
+    </nav>
 
-    <!-- Right Header Actions -->
-    <div class="d-flex align-items-center gap-2">
-      <button class="btn-theme-toggle" id="themeToggleBtn" title="Toggle Light/Dark Mode" aria-label="Toggle Theme">
-        <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
-      </button>
-
-      <button class="btn-instant-room" data-bs-toggle="modal" data-bs-target="#createRoomModal">
-        <i class="bi bi-plus-circle-fill"></i> Create Watch Room
-      </button>
-
-      <a href="profile.html" class="d-none d-sm-flex align-items-center gap-2 text-decoration-none text-white ms-2 px-2 py-1 bg-white bg-opacity-10 rounded-pill">
-        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80" alt="Avatar" class="rounded-circle" style="width: 28px; height: 28px; object-fit: cover;">
-        <span class="small fw-bold pe-2" id="navUserDisplayName">Yasaru</span>
-      </a>
-    </div>
+    <a href="../index.html" class="btn-sign-in">HOME</a>
   </header>
 
-  <!-- Main Content -->
-  <main>
-    <!-- Hub Hero Section -->
-    <section class="hub-hero-section">
-      <div class="container-xl">
-        <div class="row align-items-center g-4">
-          <div class="col-lg-7">
-            <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-3 py-2 rounded-pill fw-bold mb-2">
-              <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Live University Network
-            </span>
-            <h1 class="hub-hero-title">
-              University Watch Party Hub
-            </h1>
-            <p class="hub-hero-subtitle">
-              Join active study groups, review lectures together, stream videos with friends, or host your own synchronized session with sub-second latency.
-            </p>
+  <!-- ========================================================
+       2. MANAGE ROOMS MAIN SECTION
+       ======================================================== -->
+  <main class="manage-rooms-main">
+    <div class="manage-container">
 
-            <!-- Room Code / Search Bar -->
-            <div class="room-join-bar-card mt-4">
-              <i class="bi bi-search text-muted fs-5"></i>
-              <input type="text" id="hubSearchInput" placeholder="Search by topic, module code, or enter room code (e.g. UNI-8842)...">
-              <button class="btn btn-danger px-4 rounded-pill fw-bold" id="hubJoinCodeBtn">
-                Join <i class="bi bi-arrow-right ms-1"></i>
-              </button>
-            </div>
-          </div>
-
-          <div class="col-lg-5 d-none d-lg-block">
-            <div class="card border-0 shadow-lg text-white rounded-4 overflow-hidden" style="background: var(--primary-gradient);">
-              <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-start mb-3">
-                  <span class="badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill">
-                    <i class="bi bi-star-fill me-1"></i> FEATURED NOW
-                  </span>
-                  <span class="badge bg-black bg-opacity-40 text-white rounded-pill">
-                    <span class="pulse-dot d-inline-block me-1"></span> 24 Students Watching
-                  </span>
-                </div>
-                <h4 class="fw-bold mb-1">CS204: Algorithms & Data Structures Final Prep</h4>
-                <p class="small text-white-50 mb-3">Host: Yasaru (Faculty of Computing) • Live Sync Active</p>
-                <div class="d-flex gap-2">
-                  <a href="room.html" class="btn btn-light fw-bold text-danger px-4 rounded-pill">
-                    <i class="bi bi-play-fill me-1"></i> Hop In Room
-                  </a>
-                  <button class="btn btn-outline-light rounded-pill px-3" onclick="navigator.clipboard.writeText('https://unitogether.edu/room/UNI-8842'); alert('Invite link copied!');">
-                    <i class="bi bi-share"></i>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
+      <!-- Header Row -->
+      <div class="manage-header-row">
+        <div>
+          <h1 class="manage-title">Manage Rooms</h1>
+          <p class="manage-subtitle">Your active watch parties and collaborative study sessions.</p>
         </div>
-      </div>
-    </section>
-
-    <!-- Rooms Feed Container -->
-    <section class="container-xl pb-5">
-      <!-- Filter Category Tabs -->
-      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-        <div class="category-filter-bar mb-0" id="categoryFilterBar">
-          <button class="category-pill active" data-category="all">
-            <i class="bi bi-grid-fill"></i> All Rooms (6)
-          </button>
-          <button class="category-pill" data-category="study">
-            <i class="bi bi-book-half"></i> Study & Lectures
-          </button>
-          <button class="category-pill" data-category="entertainment">
-            <i class="bi bi-film"></i> Movies & TV
-          </button>
-          <button class="category-pill" data-category="gaming">
-            <i class="bi bi-controller"></i> Gaming & Tech
-          </button>
-          <button class="category-pill" data-category="music">
-            <i class="bi bi-music-note-beamed"></i> Lo-Fi & Chill
-          </button>
-        </div>
-
-        <div class="d-flex align-items-center gap-2">
-          <span class="small text-muted fw-bold">Sort by:</span>
-          <select class="form-select form-select-sm border rounded-pill" id="sortRoomsSelect" style="width: 140px;">
-            <option value="popular" selected>Most Viewers</option>
-            <option value="recent">Recently Created</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Rooms Grid -->
-      <div class="row g-4" id="roomsGridContainer">
-        
-        <!-- Room Card 1: Study Session (Featured) -->
-        <div class="col-md-6 col-lg-4 room-grid-item" data-category="study">
-          <div class="room-card">
-            <div class="room-card-thumbnail">
-              <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=600&q=80" alt="Algorithms Study Session">
-              <span class="room-live-badge">
-                <span class="pulse-dot"></span> LIVE
-              </span>
-              <span class="room-viewers-badge">
-                <i class="bi bi-people-fill"></i> 24
-              </span>
-              <span class="room-media-type-badge">
-                <i class="bi bi-youtube text-danger me-1"></i> YouTube Sync
-              </span>
-            </div>
-            <div class="room-card-body">
-              <div class="room-topic-tag">Faculty of Computing</div>
-              <h3 class="room-card-title">
-                CS204: Algorithms & Data Structures - Final Exam Review 🍿
-              </h3>
-              <p class="small text-muted mb-3">
-                Reviewing dynamic programming, tree traversals, and sample semester 4 past papers with collaborative notes.
-              </p>
-              <div class="room-card-meta">
-                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80" alt="Host Avatar" class="host-avatar-sm">
-                <div class="flex-grow-1">
-                  <div class="host-name-txt">Yasaru (Host)</div>
-                  <div class="small text-muted">Room: <strong>UNI-8842</strong></div>
-                </div>
-                <a href="room.html?room=UNI-8842" class="btn btn-sm btn-danger rounded-pill px-3 fw-bold">
-                  Join Room
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Room Card 2: Web Application Development Lecture Review -->
-        <div class="col-md-6 col-lg-4 room-grid-item" data-category="study">
-          <div class="room-card">
-            <div class="room-card-thumbnail">
-              <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=600&q=80" alt="Web Dev Lecture Review">
-              <span class="room-live-badge">
-                <span class="pulse-dot"></span> LIVE
-              </span>
-              <span class="room-viewers-badge">
-                <i class="bi bi-people-fill"></i> 18
-              </span>
-              <span class="room-media-type-badge">
-                <i class="bi bi-mortarboard text-warning me-1"></i> LEARN Stream
-              </span>
-            </div>
-            <div class="room-card-body">
-              <div class="room-topic-tag">Software Engineering</div>
-              <h3 class="room-card-title">
-                Full-Stack Architecture & WebSockets Deep Dive
-              </h3>
-              <p class="small text-muted mb-3">
-                Rewatching lecture recording on Socket.io state synchronization, client event broadcasting and WebRTC streaming.
-              </p>
-              <div class="room-card-meta">
-                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80" alt="Host Avatar" class="host-avatar-sm">
-                <div class="flex-grow-1">
-                  <div class="host-name-txt">Mandira (Host)</div>
-                  <div class="small text-muted">Room: <strong>UNI-5120</strong></div>
-                </div>
-                <a href="room.html?room=UNI-5120" class="btn btn-sm btn-danger rounded-pill px-3 fw-bold">
-                  Join Room
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Room Card 3: Lo-Fi Study Pomodoro -->
-        <div class="col-md-6 col-lg-4 room-grid-item" data-category="music">
-          <div class="room-card">
-            <div class="room-card-thumbnail">
-              <img src="https://images.unsplash.com/photo-1518495973542-4542c06a5843?auto=format&fit=crop&w=600&q=80" alt="Lo-Fi Study Beats">
-              <span class="room-live-badge">
-                <span class="pulse-dot"></span> LIVE
-              </span>
-              <span class="room-viewers-badge">
-                <i class="bi bi-people-fill"></i> 42
-              </span>
-              <span class="room-media-type-badge">
-                <i class="bi bi-music-note text-info me-1"></i> 24/7 Lo-Fi Stream
-              </span>
-            </div>
-            <div class="room-card-body">
-              <div class="room-topic-tag">Focus & Productivity</div>
-              <h3 class="room-card-title">
-                Late Night Lo-Fi Beats & Silent Study Pomodoro ☕
-              </h3>
-              <p class="small text-muted mb-3">
-                25/5 Pomodoro study room with relaxing background lo-fi music, live study timer, and student shared notes.
-              </p>
-              <div class="room-card-meta">
-                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&q=80" alt="Host Avatar" class="host-avatar-sm">
-                <div class="flex-grow-1">
-                  <div class="host-name-txt">Thilini (Host)</div>
-                  <div class="small text-muted">Room: <strong>UNI-1099</strong></div>
-                </div>
-                <a href="room.html?room=UNI-1099" class="btn btn-sm btn-danger rounded-pill px-3 fw-bold">
-                  Join Room
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Room Card 4: Anime Society Watchalong -->
-        <div class="col-md-6 col-lg-4 room-grid-item" data-category="entertainment">
-          <div class="room-card">
-            <div class="room-card-thumbnail">
-              <img src="https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=600&q=80" alt="Anime Watchalong">
-              <span class="room-live-badge">
-                <span class="pulse-dot"></span> LIVE
-              </span>
-              <span class="room-viewers-badge">
-                <i class="bi bi-people-fill"></i> 31
-              </span>
-              <span class="room-media-type-badge">
-                <i class="bi bi-play-circle text-danger me-1"></i> Anime Ep. 12
-              </span>
-            </div>
-            <div class="room-card-body">
-              <div class="room-topic-tag">Campus Anime Club</div>
-              <h3 class="room-card-title">
-                Weekend Anime Society: Frieren & Jujutsu Kaisen
-              </h3>
-              <p class="small text-muted mb-3">
-                Weekly campus club watch party with live reaction emojis, voice banter and upcoming con discussions.
-              </p>
-              <div class="room-card-meta">
-                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=80&q=80" alt="Host Avatar" class="host-avatar-sm">
-                <div class="flex-grow-1">
-                  <div class="host-name-txt">Ramesh (Host)</div>
-                  <div class="small text-muted">Room: <strong>UNI-7731</strong></div>
-                </div>
-                <a href="room.html?room=UNI-7731" class="btn btn-sm btn-danger rounded-pill px-3 fw-bold">
-                  Join Room
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Room Card 5: Robotics & Embedded Systems Demo -->
-        <div class="col-md-6 col-lg-4 room-grid-item" data-category="gaming">
-          <div class="room-card">
-            <div class="room-card-thumbnail">
-              <img src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=600&q=80" alt="Robotics Stream">
-              <span class="room-live-badge">
-                <span class="pulse-dot"></span> LIVE
-              </span>
-              <span class="room-viewers-badge">
-                <i class="bi bi-people-fill"></i> 15
-              </span>
-              <span class="room-media-type-badge">
-                <i class="bi bi-display text-primary me-1"></i> WebRTC Screen
-              </span>
-            </div>
-            <div class="room-card-body">
-              <div class="room-topic-tag">Faculty of Engineering</div>
-              <h3 class="room-card-title">
-                Autonomous Rover Telemetry & ROS Simulation Stream
-              </h3>
-              <p class="small text-muted mb-3">
-                Live screen broadcast of the university robotics team testing obstacle avoidance algorithms in Gazebo.
-              </p>
-              <div class="room-card-meta">
-                <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&q=80" alt="Host Avatar" class="host-avatar-sm">
-                <div class="flex-grow-1">
-                  <div class="host-name-txt">Udith (Host)</div>
-                  <div class="small text-muted">Room: <strong>UNI-4429</strong></div>
-                </div>
-                <a href="room.html?room=UNI-4429" class="btn btn-sm btn-danger rounded-pill px-3 fw-bold">
-                  Join Room
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Room Card 6: TED University Tech Talks -->
-        <div class="col-md-6 col-lg-4 room-grid-item" data-category="study">
-          <div class="room-card">
-            <div class="room-card-thumbnail">
-              <img src="https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=600&q=80" alt="TEDx University Talk">
-              <span class="room-live-badge">
-                <span class="pulse-dot"></span> LIVE
-              </span>
-              <span class="room-viewers-badge">
-                <i class="bi bi-people-fill"></i> 19
-              </span>
-              <span class="room-media-type-badge">
-                <i class="bi bi-youtube text-danger me-1"></i> YouTube Sync
-              </span>
-            </div>
-            <div class="room-card-body">
-              <div class="room-topic-tag">General University Hub</div>
-              <h3 class="room-card-title">
-                The Future of Artificial Intelligence in Higher Education
-              </h3>
-              <p class="small text-muted mb-3">
-                Watching keynote address followed by student group discussion and open questions in the chat.
-              </p>
-              <div class="room-card-meta">
-                <img src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=80&q=80" alt="Host Avatar" class="host-avatar-sm">
-                <div class="flex-grow-1">
-                  <div class="host-name-txt">Kavindu (Host)</div>
-                  <div class="small text-muted">Room: <strong>UNI-9304</strong></div>
-                </div>
-                <a href="room.html?room=UNI-9304" class="btn btn-sm btn-danger rounded-pill px-3 fw-bold">
-                  Join Room
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Empty State Filter Notice (Hidden unless no match) -->
-      <div id="noRoomsNotice" class="text-center py-5" style="display: none;">
-        <i class="bi bi-search text-muted fs-1 mb-3 d-block"></i>
-        <h5 class="fw-bold">No active watch parties match your filter</h5>
-        <p class="text-muted small">Try searching for another topic or create an instant room right now!</p>
-        <button class="btn btn-danger rounded-pill fw-bold px-4" data-bs-toggle="modal" data-bs-target="#createRoomModal">
-          <i class="bi bi-plus-circle me-1"></i> Launch This Room
+        <button type="button" class="btn-add-room" data-bs-toggle="modal" data-bs-target="#newRoomModal">
+          <i class="bi bi-plus-lg"></i> New Room
         </button>
       </div>
-    </section>
-  </main>
 
-  <!-- Create Room Modal (Shared Component) -->
-  <div class="modal fade" id="createRoomModal" tabindex="-1" aria-labelledby="createRoomModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content modal-content-custom">
-        <div class="modal-header modal-header-custom">
-          <h5 class="modal-title modal-title-custom" id="createRoomModalLabel">
-            <i class="bi bi-plus-circle-fill text-danger me-2"></i> Create Synchronized Watch Party
-          </h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      <!-- Filter & Search Toolbar -->
+      <div class="filter-search-toolbar">
+        <div class="filter-tabs-pillbox">
+          <button type="button" class="filter-tab-btn active" data-filter="all">All Rooms</button>
+          <button type="button" class="filter-tab-btn" data-filter="live">Live (2)</button>
+          <button type="button" class="filter-tab-btn" data-filter="upcoming">Upcoming (1)</button>
+          <button type="button" class="filter-tab-btn" data-filter="ended">Ended</button>
         </div>
-        <div class="modal-body p-4">
-          <form id="hubCreateRoomForm">
-            <div class="form-group-custom">
-              <label for="newRoomTitle" class="form-label-custom">Room Name / Topic</label>
-              <input type="text" class="input-custom ps-3" id="newRoomTitle" placeholder="e.g. Operating Systems Lab Preparation" required>
+
+        <div class="search-input-wrapper">
+          <i class="bi bi-search search-icon"></i>
+          <input type="text" id="roomSearchInput" class="search-input-field" placeholder="Search sessions or topics...">
+        </div>
+      </div>
+
+      <!-- Room Cards Grid -->
+      <div class="row g-4" id="roomsCardsGrid">
+        
+        <!-- Card 1: Interstellar & Physics Night (Live) -->
+        <div class="col-12 col-md-6 col-lg-4 room-card-item" data-category="live">
+          <div class="room-card-box">
+            <div class="room-card-top-row">
+              <span class="live-status-pill">
+                <span class="live-pulse-dot"></span> Live • 18 watching
+              </span>
+              <span class="category-tag yt">
+                <i class="bi bi-youtube"></i> YouTube
+              </span>
             </div>
 
-            <div class="form-group-custom">
-              <label for="newRoomCategory" class="form-label-custom">Category</label>
-              <select class="form-select border" id="newRoomCategory">
-                <option value="study" selected>Study & Lectures 📚</option>
-                <option value="entertainment">Movies & Series 🍿</option>
-                <option value="gaming">Gaming & Tech 🎮</option>
-                <option value="music">Lo-Fi & Chill 🎧</option>
-              </select>
-            </div>
+            <h3 class="room-card-title">Interstellar & Physics Night</h3>
+            <p class="room-card-meta">
+              <i class="bi bi-film"></i> 4K IMAX Feature • Science Society
+            </p>
 
-            <div class="form-group-custom">
-              <label for="newRoomMediaUrl" class="form-label-custom">Media Source (YouTube / Video URL)</label>
-              <input type="url" class="input-custom ps-3" id="newRoomMediaUrl" placeholder="https://www.youtube.com/watch?v=..." value="https://www.youtube.com/watch?v=8hly31xKli0">
-            </div>
-
-            <div class="form-check form-switch mb-3">
-              <input class="form-check-input" type="checkbox" id="newRoomHostSyncLock" checked>
-              <label class="form-check-label fw-bold text-main" for="newRoomHostSyncLock">
-                Host Sync Lock (Restrict controls to host)
-              </label>
-            </div>
-
-            <div class="d-flex justify-content-end gap-2 pt-2 border-top">
-              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-              <button type="submit" class="btn btn-danger px-4 fw-bold">
-                Launch Room <i class="bi bi-arrow-right ms-1"></i>
+            <div class="room-card-actions">
+              <a href="room.html" class="btn-join-red">Join Room</a>
+              <button type="button" class="btn-icon-action" title="Share Room" onclick="copyRoomLink('Interstellar & Physics Night')">
+                <i class="bi bi-share"></i>
+              </button>
+              <button type="button" class="btn-icon-action" title="Options">
+                <i class="bi bi-three-dots-vertical"></i>
               </button>
             </div>
-          </form>
+          </div>
+        </div>
+
+        <!-- Card 2: MIT Algorithm & DS Stream (Live) -->
+        <div class="col-12 col-md-6 col-lg-4 room-card-item" data-category="live">
+          <div class="room-card-box">
+            <div class="room-card-top-row">
+              <span class="live-status-pill">
+                <span class="live-pulse-dot"></span> Live • 8 watching
+              </span>
+              <span class="category-tag mit">
+                <i class="bi bi-mortarboard-fill"></i> MIT CS
+              </span>
+            </div>
+
+            <h3 class="room-card-title">MIT Algorithm & DS Stream</h3>
+            <p class="room-card-meta">
+              <i class="bi bi-code-slash"></i> MIT 6.006 Lecture 12: Graph Algorithms
+            </p>
+
+            <div class="room-card-actions">
+              <a href="room.html" class="btn-join-red">Join Room</a>
+              <button type="button" class="btn-icon-action" title="Share Room" onclick="copyRoomLink('MIT Algorithm & DS Stream')">
+                <i class="bi bi-share"></i>
+              </button>
+              <button type="button" class="btn-icon-action" title="Options">
+                <i class="bi bi-three-dots-vertical"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Anime Guild: Frieren Ep 24 (Upcoming) -->
+        <div class="col-12 col-md-6 col-lg-4 room-card-item" data-category="upcoming">
+          <div class="room-card-box">
+            <div class="room-card-top-row">
+              <span class="upcoming-status-pill">
+                <i class="bi bi-clock"></i> In 45m • 32 RSVPs
+              </span>
+              <span class="category-tag club">
+                <i class="bi bi-people-fill"></i> Club
+              </span>
+            </div>
+
+            <h3 class="room-card-title">Anime Guild: Frieren Ep 24</h3>
+            <p class="room-card-meta">
+              <i class="bi bi-collection-play"></i> 3 Episodes Queue • Host: Alex
+            </p>
+
+            <div class="room-card-actions">
+              <a href="room.html" class="btn-start-yellow">Start Room</a>
+              <button type="button" class="btn-icon-action" title="Edit Session">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button type="button" class="btn-icon-action" title="Options">
+                <i class="bi bi-three-dots-vertical"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Host Callout Banner -->
+      <div class="host-banner-card">
+        <div class="host-banner-left">
+          <div class="host-banner-icon">
+            <i class="bi bi-broadcast"></i>
+          </div>
+          <div>
+            <div class="host-banner-title">Host your own student room</div>
+            <p class="host-banner-desc">Stream synced videos, study playlists, or lectures with zero latency.</p>
+          </div>
+        </div>
+        <a href="room.html" class="btn-launch-dark">
+          Launch New Room
+        </a>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ========================================================
+       3. MODAL: CREATE NEW ROOM
+       ======================================================== -->
+  <div class="modal fade" id="newRoomModal" tabindex="-1" aria-labelledby="newRoomModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold" id="newRoomModalLabel">Create a New Room</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body pt-3">
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-muted">Room Name</label>
+            <input type="text" class="form-control rounded-3" placeholder="e.g. Physics 101 Study Group" id="newRoomName">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-muted">Media Link (YouTube, Vimeo, etc.)</label>
+            <input type="url" class="form-control rounded-3" placeholder="https://www.youtube.com/watch?v=..." id="newRoomMedia">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-muted">Room Visibility</label>
+            <select class="form-select rounded-3" id="newRoomVis">
+              <option value="public">Public (Visible in Manage Rooms)</option>
+              <option value="private">Private (Invite Link Only)</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-light rounded-3 px-3 fw-bold" data-bs-dismiss="modal">Cancel</button>
+          <a href="room.html" class="btn btn-danger rounded-3 px-4 fw-bold">Create Room</a>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Toast Container -->
-  <div class="app-toast-container" id="appToastContainer"></div>
+  <!-- ========================================================
+       4. FOOTER (EXACT HOMEPAGE FOOTER)
+       ======================================================== -->
+  <footer class="footer-section">
+    <div class="container" style="max-width: 1140px;">
+      <div class="row g-4 justify-content-between">
+        
+        <!-- Brand Info -->
+        <div class="col-12 col-md-4">
+          <div class="footer-brand-title">
+            <div class="footer-logo-badge">
+              <img src="../assets/images/Web site mainLogo.png" alt="UniTogether Logo">
+            </div>
+            <span class="uni-part">Uni</span><span class="together-part">Together</span>
+          </div>
+          <p class="footer-desc">
+            Watch videos with friends together online in real-time sync. YouTube, Vimeo, Twitch, and local video playback with audio and video chat.
+          </p>
+        </div>
 
+        <!-- Product Links -->
+        <div class="col-6 col-md-2">
+          <div class="footer-col-heading">PRODUCT</div>
+          <ul class="footer-links-list">
+            <li><a href="room.html">Create Room</a></li>
+            <li><a href="rooms.html">UniTogether Builder</a></li>
+          </ul>
+        </div>
+
+        <!-- Supported Formats -->
+        <div class="col-6 col-md-3">
+          <div class="footer-col-heading">SUPPORTED</div>
+          <ul class="footer-links-list">
+            <li><a href="#">YouTube Sync</a></li>
+            <li><a href="#">Virtual Browser</a></li>
+            <li><a href="#">Vimeo & Twitch</a></li>
+            <li><a href="#">Screen Sharing</a></li>
+          </ul>
+        </div>
+
+        <!-- Support Links -->
+        <div class="col-12 col-md-3">
+          <div class="footer-col-heading">SUPPORT</div>
+          <ul class="footer-links-list">
+            <li><a href="#">Community Forum</a></li>
+            <li><a href="#">Help & FAQ</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="footer-bottom-copy">
+        © 2026 UniTogether. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5.3 JS Bundle -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../js/app.js"></script>
+
+  <!-- Interactive Filtering & Search Script -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      const filterBtns = document.querySelectorAll('.filter-tab-btn');
+      const roomCards = document.querySelectorAll('.room-card-item');
+      const searchInput = document.getElementById('roomSearchInput');
+
+      let currentFilter = 'all';
+      let currentQuery = '';
+
+      function applyFilterAndSearch() {
+        roomCards.forEach(card => {
+          const category = card.getAttribute('data-category');
+          const title = card.querySelector('.room-card-title').textContent.toLowerCase();
+          const meta = card.querySelector('.room-card-meta').textContent.toLowerCase();
+
+          const matchesCategory = (currentFilter === 'all') || (category === currentFilter);
+          const matchesSearch = title.includes(currentQuery) || meta.includes(currentQuery);
+
+          if (matchesCategory && matchesSearch) {
+            card.style.display = 'block';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      }
+
+      // Filter Tabs Click
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+          filterBtns.forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          currentFilter = this.getAttribute('data-filter');
+          applyFilterAndSearch();
+        });
+      });
+
+      // Search Input
+      searchInput.addEventListener('input', function() {
+        currentQuery = this.value.trim().toLowerCase();
+        applyFilterAndSearch();
+      });
+    });
+
+    function copyRoomLink(roomName) {
+      const dummyUrl = window.location.origin + '/pages/room.html?room=' + encodeURIComponent(roomName);
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(dummyUrl).then(() => {
+          alert('Room link copied to clipboard!\n' + dummyUrl);
+        });
+      } else {
+        alert('Room link:\n' + dummyUrl);
+      }
+    }
+  </script>
 </body>
 </html>

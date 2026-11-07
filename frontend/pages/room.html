@@ -7,1142 +7,1113 @@
   <link rel="icon" type="image/png" href="../assets/images/Web site mainLogo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Bootstrap 5.3 CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-    body {
-      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
-      background: #f1f5f9;
+    html, body {
       height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+      width: 100vw;
+      overflow: hidden; /* Zero page scroll */
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #111827;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* ═══════════════════════════════════════
-       NAVBAR
-    ═══════════════════════════════════════ */
-    .room-navbar {
+    /* ========================================================
+       TOP GLOBAL HEADER BAR (RED)
+       ======================================================== */
+    .uni-navbar {
       height: 48px;
-      background: #d9232a;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 1.5rem;
-      flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      min-height: 48px;
+      background-color: #dc2626;
+      border-bottom: 1px solid #b91c1c;
+      z-index: 1030;
     }
 
-    .nav-brand {
-      font-size: 1.3rem;
+    .brand-title {
+      font-size: 21px;
       font-weight: 800;
-      color: #ffc83b;
-      text-decoration: none;
       letter-spacing: -0.02em;
-    }
-
-    .nav-links { display: flex; align-items: center; gap: 0.25rem; }
-
-    .nav-links a {
-      color: rgba(255,255,255,0.88);
+      line-height: 1;
       text-decoration: none;
-      font-size: 0.875rem;
+    }
+
+    .brand-title .uni-part { color: #ffffff; }
+    .brand-title .together-part { color: #facc15; }
+
+    .nav-center-links a {
+      font-size: 13.5px;
       font-weight: 600;
-      padding: 0.3rem 0.7rem;
-      border-radius: 4px;
-      transition: all 0.15s;
+      text-decoration: none;
+      color: #ffffff;
+      transition: opacity 0.15s;
     }
 
-    .nav-links a:hover { color: #fff; background: rgba(255,255,255,0.12); }
-    .nav-links a.active { color: #fff; text-decoration: underline; }
+    .nav-center-links a.active {
+      color: #facc15;
+    }
 
-    .btn-user {
-      background: #ffc83b;
-      color: #7a2200;
-      font-size: 0.75rem;
+    .nav-center-links a:hover {
+      opacity: 0.85;
+    }
+
+    .btn-user-badge {
+      background-color: #facc15;
+      color: #450a0a;
+      font-size: 11.5px;
       font-weight: 800;
-      letter-spacing: 0.06em;
-      padding: 0.32rem 1.1rem;
-      border-radius: 999px;
-      border: none;
-      cursor: pointer;
-    }
-
-    /* ═══════════════════════════════════════
-       ROOM BODY — 2 COLUMNS
-    ═══════════════════════════════════════ */
-    .room-body {
-      display: flex;
-      flex: 1;
-      min-height: 0;
-      overflow: hidden;
-    }
-
-    /* ═══════════════════════════════════════
-       LEFT: STAGE COLUMN
-    ═══════════════════════════════════════ */
-    .stage-col {
-      flex: 1 1 0;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      background: #fff;
-      overflow: hidden;
-    }
-
-    /* ─── VIDEO CONTAINER ─── */
-    /* Use padding-top trick for reliable 16:9 on all browsers */
-    .video-container {
-      position: relative;
-      width: 100%;
-      padding-top: 56.25%; /* 16:9 ratio */
-      background: #000;
-      flex-shrink: 0;
-    }
-
-    /* The actual <video> element absolutely fills its parent */
-    #mainVideo {
-      position: absolute;
-      top: 0; left: 0;
-      width: 100%; height: 100%;
-      display: block;
-      background: #000;
-      object-fit: contain;
-    }
-
-    /* ── All overlays are siblings of video, also absolutely positioned ── */
-    .video-overlay {
-      position: absolute;
-      top: 0; left: 0; right: 0; bottom: 0;
-      pointer-events: none; /* let clicks fall through to children */
-      z-index: 10;
-    }
-
-    /* YouTube badge */
-    .yt-badge {
-      position: absolute;
-      top: 10px; left: 10px;
-      background: #ff0000;
-      color: #fff;
-      font-size: 0.6rem;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 3px;
       letter-spacing: 0.05em;
-      pointer-events: none;
-      z-index: 20;
-    }
-
-    /* Video title */
-    .video-title {
-      position: absolute;
-      top: 10px; left: 64px;
-      color: #fff;
-      font-size: 0.85rem;
-      font-weight: 600;
-      text-shadow: 0 1px 6px rgba(0,0,0,0.8);
-      pointer-events: none;
-      z-index: 20;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: calc(100% - 80px);
-    }
-
-    /* Big centered play/pause button — always on top of video */
-    .big-play-btn {
-      position: absolute;
-      top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      width: 60px; height: 60px;
-      background: rgba(217, 35, 42, 0.90);
-      border-radius: 50%;
+      padding: 5px 16px;
+      border-radius: 9999px;
       border: none;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 30;
-      pointer-events: all;
-      box-shadow: 0 4px 24px rgba(0,0,0,0.5);
-      transition: background 0.2s, transform 0.15s;
-    }
-
-    .big-play-btn:hover {
-      background: rgba(185, 28, 34, 0.95);
-      transform: translate(-50%, -50%) scale(1.08);
-    }
-
-    .big-play-btn i { color: #fff; font-size: 1.5rem; margin-left: 3px; }
-    .big-play-btn.playing i { margin-left: 0; }
-
-    /* ── Progress bar ── */
-    .progress-area {
-      position: absolute;
-      bottom: 36px; left: 0; right: 0;
-      padding: 0 10px;
-      z-index: 25;
-      pointer-events: all;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
       cursor: pointer;
     }
 
-    .progress-track {
-      height: 4px;
-      background: rgba(255,255,255,0.28);
-      border-radius: 2px;
-      position: relative;
+    /* ========================================================
+       MAIN APP WORKSPACE (GRID 68% / 32%)
+       ======================================================== */
+    .app-workspace {
+      height: calc(100vh - 48px);
+      max-height: calc(100vh - 48px);
+      background-color: #ffffff;
+      overflow: hidden;
     }
 
-    .progress-fill {
+    /* Left Stage Column */
+    .stage-col {
       height: 100%;
-      background: #e06930;
-      border-radius: 2px;
-      width: 34%;
-      position: relative;
-      transition: width 0.1s linear;
-    }
-
-    .progress-thumb {
-      position: absolute;
-      right: -6px; top: -4px;
-      width: 12px; height: 12px;
-      background: #e8824a;
-      border-radius: 50%;
-    }
-
-    /* ── Controls bar ── */
-    .controls-bar {
-      position: absolute;
-      bottom: 0; left: 0; right: 0;
-      height: 36px;
-      background: rgba(0,0,0,0.78);
-      display: flex;
-      align-items: center;
-      padding: 0 10px;
-      gap: 4px;
-      z-index: 25;
-      pointer-events: all;
-    }
-
-    .ctrl-btn {
-      background: none;
-      border: none;
-      color: rgba(255,255,255,0.90);
-      font-size: 1rem;
-      padding: 3px 5px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      border-radius: 4px;
-      transition: color 0.15s, background 0.15s;
-    }
-    .ctrl-btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
-
-    .time-txt {
-      color: rgba(255,255,255,0.80);
-      font-size: 0.72rem;
-      font-weight: 600;
-      white-space: nowrap;
-      padding: 0 4px;
-    }
-
-    .ctrl-spacer { flex: 1; }
-
-    .quality-pill {
-      background: rgba(255,255,255,0.15);
-      border: 1px solid rgba(255,255,255,0.3);
-      color: #fff;
-      font-size: 0.62rem;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 3px;
-    }
-
-    /* ═══════════════════════════════════════
-       BELOW VIDEO: scrollable content
-    ═══════════════════════════════════════ */
-    .stage-lower {
-      flex: 1;
+      border-right: 1px solid #e5e7eb;
       overflow-y: auto;
-      padding: 0.85rem 1rem 0;
-      background: #fff;
-    }
-
-    .stage-lower::-webkit-scrollbar { width: 4px; }
-    .stage-lower::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 4px; }
-
-    /* Section header pattern */
-    .section-hdr {
+      overflow-x: hidden;
+      background-color: #ffffff;
       display: flex;
+      flex-direction: column;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.6rem;
+      gap: 10px;
+      padding: 14px 22px;
     }
 
-    .section-label {
-      font-size: 0.7rem;
-      font-weight: 800;
-      color: #64748b;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
+    .stage-col::-webkit-scrollbar,
+    .messages-stream-container::-webkit-scrollbar {
+      width: 5px;
+    }
+    .stage-col::-webkit-scrollbar-thumb,
+    .messages-stream-container::-webkit-scrollbar-thumb {
+      background-color: #e2e8f0;
+      border-radius: 4px;
     }
 
-    .link-red {
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: #d9232a;
-      text-decoration: none;
-    }
-    .link-red:hover { text-decoration: underline; }
-
-    /* Media source buttons */
-    .media-src-row { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
-
-    .btn-src {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.35rem 1rem;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      border: 1.5px solid #e2e8f0;
-      background: #fff;
-      color: #334155;
-      transition: all 0.15s;
-    }
-    .btn-src.active { background: #d9232a; color: #fff; border-color: #d9232a; }
-    .btn-src:hover:not(.active) { border-color: #d9232a; color: #d9232a; }
-
-    /* Playlist */
-    .playlist-title-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.6rem;
-    }
-
-    .playlist-heading {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: #1e293b;
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .btn-queue {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: #d9232a;
-      background: #fff;
-      border: 1.5px solid #d9232a;
-      border-radius: 999px;
-      padding: 0.25rem 0.8rem;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .btn-queue:hover { background: #d9232a; color: #fff; }
-
-    .playlist-item {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-      border: 1.5px solid #d9232a;
-      border-radius: 10px;
-      padding: 0.55rem 0.7rem;
-      background: #fff;
-      margin-bottom: 0.5rem;
-    }
-
-    .p-thumb {
-      width: 54px;
-      height: 38px;
-      border-radius: 6px;
-      object-fit: cover;
+    /* --------------------------------------------------------
+       VIDEO PLAYER (INCREASED HEIGHT, BALANCED HORIZONTAL LENGTH)
+       -------------------------------------------------------- */
+    .video-player-frame {
+      width: 100%;
+      border-radius: 14px;
+      background-color: #000000;
+      box-shadow: 0 0 0 1px rgba(17, 24, 39, 0.1), 0 4px 16px rgba(0,0,0,0.18);
+      position: relative;
+      overflow: hidden;
       flex-shrink: 0;
     }
 
-    .p-info { flex: 1; min-width: 0; }
-
-    .now-pill {
-      display: inline-block;
-      background: #d9232a;
-      color: #fff;
-      font-size: 0.58rem;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 999px;
-      letter-spacing: 0.04em;
-      margin-bottom: 3px;
-      text-transform: uppercase;
+    .video-ratio-box {
+      width: 100%;
+      height: 52vh; /* Generous height as requested */
+      min-height: 310px;
+      max-height: 56vh;
+      position: relative;
+      background-color: #000000;
+      margin: 0 auto;
     }
 
-    .p-title {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #1e293b;
+    #html5Video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background-color: #000000;
+      z-index: 1;
+    }
+
+    /* Top Video Overlay */
+    .video-top-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 65%, transparent 100%);
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .badge-yt {
+      background-color: #dc2626;
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2.5px 7px;
+      border-radius: 3px;
+      letter-spacing: 0.04em;
+    }
+
+    .video-overlay-title {
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.6);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .p-meta { font-size: 0.7rem; color: #94a3b8; margin-top: 1px; }
-
-    /* ═══════════════════════════════════════
-       STAGE BOTTOM BAR (mic + paste)
-    ═══════════════════════════════════════ */
-    .stage-bottom {
-      border-top: 1px solid #e2e8f0;
-      background: #fff;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.55rem 1rem;
-      flex-shrink: 0;
-    }
-
-    .btn-av {
-      background: none;
-      border: none;
-      color: #64748b;
-      font-size: 1.1rem;
-      cursor: pointer;
-      padding: 4px 6px;
-      border-radius: 6px;
-      transition: color 0.15s;
-    }
-    .btn-av:hover { color: #d9232a; }
-
-    .paste-input {
-      flex: 1;
-      border: 1px solid #e2e8f0;
-      border-radius: 999px;
-      padding: 0.4rem 1rem;
-      font-size: 0.82rem;
-      color: #94a3b8;
-      outline: none;
-      background: #f8fafc;
-      font-family: inherit;
-      transition: border-color 0.15s;
-    }
-    .paste-input:focus { border-color: #d9232a; color: #1e293b; }
-
-    /* ═══════════════════════════════════════
-       RIGHT: SIDEBAR
-    ═══════════════════════════════════════ */
-    .sidebar-col {
-      width: 220px;
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      background: #fff;
-      border-left: 1px solid #e2e8f0;
-    }
-
-    /* Tab strip */
-    .sb-tabs {
-      display: flex;
-      border-bottom: 1px solid #e2e8f0;
-      flex-shrink: 0;
-    }
-
-    .sb-tab {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.3rem;
-      padding: 0.55rem 0.4rem;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: #64748b;
-      border: none;
-      background: none;
-      cursor: pointer;
-      border-bottom: 2.5px solid transparent;
-      transition: all 0.15s;
-    }
-    .sb-tab.active { color: #1e293b; border-bottom-color: #d9232a; }
-
-    .tab-cnt {
-      background: #d9232a;
-      color: #fff;
-      font-size: 0.6rem;
-      font-weight: 800;
-      padding: 0 5px;
-      border-radius: 999px;
-      min-width: 15px;
-      text-align: center;
-      line-height: 15px;
-      height: 15px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .tab-cnt.grey { background: #94a3b8; }
-
-    /* Invite row */
-    .invite-row {
-      padding: 0.55rem 0.75rem;
-      border-bottom: 1px solid #f1f5f9;
-      display: flex;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .btn-invite {
-      background: #ffc83b;
-      color: #7a2200;
-      font-size: 0.78rem;
-      font-weight: 800;
-      border: none;
-      border-radius: 999px;
-      padding: 0.35rem 1.2rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      transition: background 0.15s;
-    }
-    .btn-invite:hover { background: #e6b22c; }
-
-    /* Chat messages */
-    .chat-feed {
-      flex: 1;
-      overflow-y: auto;
-      padding: 0.6rem 0.75rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.8rem;
-    }
-
-    .chat-feed::-webkit-scrollbar { width: 3px; }
-    .chat-feed::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 4px; }
-
-    .msg { display: flex; gap: 0.45rem; align-items: flex-start; }
-
-    .msg-av {
-      width: 30px; height: 30px;
-      border-radius: 50%;
-      object-fit: cover;
-      flex-shrink: 0;
-    }
-
-    .msg-body { flex: 1; min-width: 0; }
-
-    .msg-hdr {
-      display: flex;
-      align-items: baseline;
-      gap: 0.4rem;
-      margin-bottom: 2px;
-    }
-
-    .msg-name { font-size: 0.78rem; font-weight: 700; color: #1e293b; }
-    .msg-time { font-size: 0.65rem; color: #94a3b8; }
-    .msg-text { font-size: 0.78rem; color: #334155; line-height: 1.4; }
-
-    /* People pane */
-    .people-feed {
-      flex: 1;
-      overflow-y: auto;
-      padding: 0.6rem 0.75rem;
-      display: none;
-      flex-direction: column;
-      gap: 0.6rem;
-    }
-    .people-feed.show { display: flex; }
-
-    .person { display: flex; align-items: center; gap: 0.5rem; }
-
-    .person-av {
-      width: 30px; height: 30px;
-      border-radius: 50%;
-      object-fit: cover;
-      flex-shrink: 0;
-    }
-
-    .person-name { font-size: 0.78rem; font-weight: 700; color: #1e293b; }
-    .person-role { font-size: 0.65rem; color: #94a3b8; }
-
-    /* Emoji row */
-    .emoji-row {
-      display: flex;
-      gap: 0.5rem;
-      padding: 0.35rem 0.75rem;
-      border-top: 1px solid #f1f5f9;
-      flex-shrink: 0;
-    }
-
-    .emoji-btn {
-      background: none;
-      border: none;
-      font-size: 1.1rem;
-      cursor: pointer;
-      padding: 2px;
-      border-radius: 4px;
-      transition: transform 0.15s;
-    }
-    .emoji-btn:hover { transform: scale(1.3); }
-
-    /* Chat input */
-    .chat-input-bar {
-      border-top: 1px solid #e2e8f0;
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.5rem 0.6rem;
-      flex-shrink: 0;
-    }
-
-    .chat-txt {
-      flex: 1;
-      border: none;
-      outline: none;
-      font-size: 0.78rem;
-      color: #64748b;
-      font-family: inherit;
-      background: transparent;
-    }
-    .chat-txt::placeholder { color: #cbd5e1; }
-
-    .btn-send {
-      background: #d9232a;
-      border: none;
-      color: #fff;
-      border-radius: 50%;
-      width: 28px; height: 28px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 0.75rem;
-      flex-shrink: 0;
-      transition: background 0.15s;
-    }
-    .btn-send:hover { background: #b91c22; }
-
-    /* Floating emoji canvas overlay on video */
-    #emojiCanvas {
+    /* Center Play Indicator Button */
+    .center-play-button {
       position: absolute;
-      bottom: 50px; left: 0; right: 0;
-      pointer-events: none;
-      z-index: 35;
-      overflow: hidden;
-      height: 200px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background-color: #dc2626;
+      border: 3px solid rgba(250, 204, 21, 0.45);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 15;
+      transition: transform 0.15s, background-color 0.15s;
     }
 
-    .float-emoji {
+    .center-play-button:hover {
+      transform: translate(-50%, -50%) scale(1.08);
+      background-color: #b91c1c;
+    }
+
+    .center-play-button i {
+      color: #ffffff;
+      font-size: 25px;
+      margin-left: 4px;
+    }
+
+    /* Bottom Player Controls Bar */
+    .video-bottom-bar {
       position: absolute;
       bottom: 0;
-      font-size: 1.8rem;
-      animation: floatUp 2.4s ease-out forwards;
+      left: 0;
+      right: 0;
+      padding: 8px 14px 10px 14px;
+      background: linear-gradient(0deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.65) 75%, transparent 100%);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
-    @keyframes floatUp {
-      0%   { opacity: 1; transform: translateY(0) scale(1); }
-      80%  { opacity: 0.8; }
-      100% { opacity: 0; transform: translateY(-190px) scale(1.2); }
+    .timeline-scrubber {
+      width: 100%;
+      height: 5.5px;
+      background-color: rgba(255, 255, 255, 0.28);
+      border-radius: 9999px;
+      position: relative;
+      cursor: pointer;
     }
 
-    /* Toast notification in video */
-    .sync-toast {
+    .timeline-progress-yellow {
+      height: 100%;
+      width: 34%;
+      background-color: #eab308;
+      border-radius: 9999px;
+      position: relative;
+    }
+
+    .timeline-playhead-knob {
+      width: 13px;
+      height: 13px;
+      background-color: #ffffff;
+      border-radius: 50%;
       position: absolute;
-      top: 10px;
-      right: 10px;
-      background: rgba(0,0,0,0.75);
-      color: #fff;
-      font-size: 0.75rem;
-      padding: 5px 12px;
-      border-radius: 999px;
-      z-index: 35;
-      display: none;
-      pointer-events: none;
+      right: -6.5px;
+      top: -3.8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
     }
-    .sync-toast.show { display: block; }
+
+    .ctrl-icon-btn {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 4px;
+      transition: opacity 0.15s;
+    }
+
+    .ctrl-icon-btn:hover { opacity: 0.75; }
+
+    .volume-slider-track {
+      width: 52px;
+      height: 3.5px;
+      background-color: rgba(255,255,255,0.4);
+      border-radius: 9999px;
+    }
+
+    .volume-slider-fill {
+      width: 70%;
+      height: 100%;
+      background-color: #ffffff;
+      border-radius: 9999px;
+    }
+
+    .timestamp-txt {
+      color: #d1d5db;
+      font-size: 11px;
+      font-family: 'Liberation Mono', monospace, sans-serif;
+      letter-spacing: 0.02em;
+    }
+
+    .resolution-pill {
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fde047;
+      background: transparent;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 3px;
+      letter-spacing: 0.02em;
+    }
+
+    /* --------------------------------------------------------
+       CHOOSE MEDIA SOURCE CARD
+       -------------------------------------------------------- */
+    .card-bordered {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 8px 12px;
+      background-color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .card-title-gray {
+      font-size: 11px;
+      font-weight: 700;
+      color: #4b5563;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .link-red-action {
+      font-size: 11px;
+      font-weight: 700;
+      color: #dc2626;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .link-red-action:hover { text-decoration: underline; }
+
+    .btn-source-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      background-color: #ffffff;
+      border: 1px solid #e5e7eb;
+      color: #1f2937;
+      transition: all 0.15s;
+    }
+
+    .btn-source-pill.active {
+      border: 1.5px solid #ef4444;
+      background-color: #fef2f2;
+      color: #b91c1c;
+      padding: 4.5px 14px;
+    }
+
+    .btn-source-pill.active i { color: #ef4444; }
+
+    /* --------------------------------------------------------
+       PLAYLIST QUEUE CARD
+       -------------------------------------------------------- */
+    .playlist-card-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .playlist-icon-badge {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      background-color: #fef2f2;
+      color: #dc2626;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    .btn-queue-yellow {
+      background-color: #fef3c7;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2.5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .playlist-now-playing-box {
+      border: 1.5px solid #ef4444;
+      background-color: rgba(254, 242, 242, 0.45);
+      border-radius: 7px;
+      padding: 6px 9px;
+    }
+
+    .video-thumb-preview {
+      width: 54px;
+      height: 38px;
+      border-radius: 4px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .badge-now-playing {
+      background-color: #fbbf24;
+      color: #7f1d1d;
+      font-size: 8.5px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 3px;
+      letter-spacing: 0.04em;
+    }
+
+    .queue-item-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .queue-item-meta {
+      font-size: 9.5px;
+      color: #6b7280;
+    }
+
+    /* --------------------------------------------------------
+       BOTTOM BAR (AV Controls + Paste Input)
+       -------------------------------------------------------- */
+    .stage-bottom-search-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 0;
+      flex-shrink: 0;
+    }
+
+    .btn-av-icon {
+      background: transparent;
+      border: none;
+      color: #dc2626;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 5px;
+    }
+
+    .btn-av-icon:hover { background: #fef2f2; }
+
+    .paste-input-container {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .paste-input-container i {
+      position: absolute;
+      left: 10px;
+      color: #dc2626;
+      font-size: 13.5px;
+    }
+
+    .input-paste-pill {
+      width: 100%;
+      border: 1px solid rgba(220, 38, 38, 0.25);
+      background-color: #ffffff;
+      border-radius: 6px;
+      padding: 5px 10px 5px 30px;
+      font-size: 11.5px;
+      color: #111827;
+      outline: none;
+    }
+
+    .input-paste-pill:focus { border-color: #dc2626; }
+
+    /* --------------------------------------------------------
+       RIGHT SIDEBAR (CHAT & COMMUNICATION)
+       -------------------------------------------------------- */
+    .sidebar-col {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background-color: #ffffff;
+      overflow: hidden;
+      border-left: 1px solid #e5e7eb;
+    }
+
+    .sidebar-top-tabs {
+      padding: 8px 12px;
+      border-bottom: 1px solid #e5e7eb;
+      background-color: rgba(255, 251, 235, 0.25);
+      flex-shrink: 0;
+    }
+
+    .segmented-tab-control {
+      background-color: #f3f4f6;
+      border: 1px solid rgba(229, 231, 235, 0.8);
+      border-radius: 7px;
+      padding: 3px;
+      display: flex;
+      gap: 3px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 4px 0;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #4b5563;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background-color: #ffffff;
+      color: #b91c1c;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    .badge-tab-count {
+      background-color: #dc2626;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 0 4.5px;
+      border-radius: 9999px;
+      line-height: 15px;
+      height: 15px;
+    }
+
+    .sidebar-invite-row {
+      padding: 6px 12px;
+      display: flex;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+
+    .btn-invite-amber {
+      background-color: #fbbf24;
+      color: #030712;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .btn-invite-amber:hover { background-color: #f59e0b; }
+
+    .messages-stream-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chat-user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1px #fbbf24;
+    }
+
+    .chat-sender-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .chat-sender-time {
+      font-size: 9.5px;
+      color: #9ca3af;
+    }
+
+    .chat-bubble-gray {
+      background-color: #f9fafb;
+      border: 1px solid rgba(229, 231, 235, 0.8);
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      color: #1f2937;
+      line-height: 1.4;
+    }
+
+    .chat-bubble-yellow-tint {
+      background-color: rgba(255, 251, 235, 0.4);
+      border: 1px solid rgba(253, 230, 138, 0.7);
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      color: #111827;
+      line-height: 1.4;
+    }
+
+    .people-stream-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-footer-container {
+      border-top: 1px solid #e5e7eb;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background-color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .emoji-badge-btn {
+      background-color: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 9999px;
+      padding: 1px 7px;
+      font-size: 11.5px;
+      cursor: pointer;
+      line-height: 15px;
+    }
+
+    .emoji-badge-btn:hover { transform: scale(1.15); }
+
+    .chat-send-input-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      background-color: #f9fafb;
+      padding: 3px 5px;
+    }
+
+    .btn-smile-icon {
+      background: transparent;
+      border: none;
+      color: #6b7280;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      padding: 3px;
+    }
+
+    .chat-text-entry {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 11.5px;
+      color: #111827;
+    }
+
+    .btn-send-red {
+      background-color: #dc2626;
+      border: none;
+      border-radius: 5px;
+      width: 25px;
+      height: 25px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 11.5px;
+    }
+
+    .btn-send-red:hover { background-color: #b91c1c; }
   </style>
 </head>
 <body>
 
-<!-- ══════════════════════════════════════════
-     NAVBAR
-══════════════════════════════════════════ -->
-<header class="room-navbar">
-  <a href="../index.html" class="nav-brand">UniTogether</a>
+  <!-- ========================================================
+       TOP NAVIGATION BAR
+       ======================================================== -->
+  <header class="uni-navbar px-3 px-md-4 d-flex align-items-center justify-content-between">
+    <a href="../index.html" class="brand-title d-flex align-items-center">
+      <span class="uni-part">Uni</span><span class="together-part">Together</span>
+    </a>
 
-  <nav class="nav-links">
-    <a href="../index.html" class="active">Home</a>
-    <a href="rooms.html">Manage Rooms</a>
-    <a href="#">Features</a>
-    <a href="#">How It Works</a>
-  </nav>
+    <nav class="nav-center-links d-none d-md-flex align-items-center gap-4">
+      <a href="../index.html" class="active">Home</a>
+      <a href="rooms.html">Manage Rooms</a>
+      <a href="#">Features</a>
+      <a href="#">How It Works</a>
+    </nav>
 
-  <button class="btn-user">YASARU</button>
-</header>
+    <button class="btn-user-badge">YASARU</button>
+  </header>
 
-<!-- ══════════════════════════════════════════
-     ROOM BODY
-══════════════════════════════════════════ -->
-<div class="room-body">
+  <!-- ========================================================
+       MAIN APP WORKSPACE (GRID 68% - 70% / 30% - 32%)
+       ======================================================== -->
+  <div class="container-fluid p-0 app-workspace">
+    <div class="row g-0 h-100">
 
-  <!-- ════════════════════════════
-       LEFT STAGE COLUMN
-  ════════════════════════════ -->
-  <div class="stage-col">
+      <!-- ----------------------------------------------------
+           LEFT STAGE (VIDEO & MEDIA / col-12 col-lg-8)
+           Reduced horizontal stretch, increased vertical presence
+           ---------------------------------------------------- -->
+      <main class="col-12 col-lg-8 stage-col">
 
-    <!-- VIDEO PLAYER -->
-    <div class="video-container" id="videoContainer">
+        <!-- 1. Video Player Container (Height increased, length reduced) -->
+        <div class="video-player-frame" id="videoCanvas">
+          <div class="video-ratio-box">
+            <video id="html5Video" preload="metadata" playsinline>
+              <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+            </video>
 
-      <!-- The video element itself -->
-      <video id="mainVideo" preload="metadata" playsinline>
-        <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
-      </video>
+            <!-- Top Overlay: YOUTUBE badge + Title -->
+            <div class="video-top-overlay">
+              <span class="badge-yt">YOUTUBE</span>
+              <span class="video-overlay-title">University of Sri Jayewardhenepure FOT</span>
+            </div>
 
-      <!-- YouTube badge (above video) -->
-      <span class="yt-badge">YOUTUBE</span>
+            <!-- Central Clickable Play Indicator -->
+            <button class="center-play-button" id="centerPlayBtn" title="Play / Pause">
+              <i class="bi bi-play-fill" id="centerPlayIcon"></i>
+            </button>
 
-      <!-- Video title (above video) -->
-      <span class="video-title" id="videoTitle">University of Sri Jayewardhenepure FOT</span>
+            <!-- Bottom Player Controls Bar -->
+            <div class="video-bottom-bar">
+              <div class="timeline-scrubber" id="timelineScrubber">
+                <div class="timeline-progress-yellow" id="timelineProgress">
+                  <div class="timeline-playhead-knob"></div>
+                </div>
+              </div>
 
-      <!-- Emoji floating canvas -->
-      <div id="emojiCanvas"></div>
+              <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-2">
+                  <button class="ctrl-icon-btn" id="ctrlPlayPauseBtn" title="Play / Pause">
+                    <i class="bi bi-pause-fill" id="ctrlPlayPauseIcon"></i>
+                  </button>
+                  <button class="ctrl-icon-btn" id="ctrlRewindBtn" title="Rewind 10s">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                  </button>
+                  <div class="d-flex align-items-center gap-1 ms-1">
+                    <button class="ctrl-icon-btn" id="ctrlMuteBtn" title="Mute">
+                      <i class="bi bi-volume-up-fill" id="ctrlVolumeIcon"></i>
+                    </button>
+                    <div class="volume-slider-track d-none d-sm-block">
+                      <div class="volume-slider-fill"></div>
+                    </div>
+                  </div>
+                  <span class="timestamp-txt ms-1" id="timestampDisplay">14:28 / 42:15</span>
+                </div>
 
-      <!-- Sync toast -->
-      <div class="sync-toast" id="syncToast"></div>
-
-      <!-- Big centered play/pause button -->
-      <button class="big-play-btn" id="bigPlayBtn" title="Play / Pause">
-        <i class="bi bi-play-fill" id="bigPlayIcon"></i>
-      </button>
-
-      <!-- Progress bar -->
-      <div class="progress-area" id="progressArea">
-        <div class="progress-track" id="progressTrack">
-          <div class="progress-fill" id="progressFill" style="width:34%;">
-            <div class="progress-thumb"></div>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="resolution-pill">1080p HD</span>
+                  <button class="ctrl-icon-btn d-none d-sm-block" title="Captions">
+                    <i class="bi bi-badge-cc"></i>
+                  </button>
+                  <button class="ctrl-icon-btn d-none d-sm-block" title="Miniplayer">
+                    <i class="bi bi-pip"></i>
+                  </button>
+                  <button class="ctrl-icon-btn" id="ctrlFullscreenBtn" title="Fullscreen">
+                    <i class="bi bi-fullscreen"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- Controls bar -->
-      <div class="controls-bar">
-        <!-- Play/Pause -->
-        <button class="ctrl-btn" id="ppBtn" title="Play/Pause">
-          <i class="bi bi-pause-fill" id="ppIcon"></i>
-        </button>
-
-        <!-- Rewind 10s -->
-        <button class="ctrl-btn" id="rewindBtn" title="Rewind 10s">
-          <i class="bi bi-arrow-counterclockwise"></i>
-        </button>
-
-        <!-- Volume -->
-        <button class="ctrl-btn" id="muteBtn" title="Mute/Unmute">
-          <i class="bi bi-volume-up-fill" id="volIcon"></i>
-        </button>
-
-        <!-- Time display -->
-        <span class="time-txt" id="timeDisplay">0:00 / 0:00</span>
-
-        <div class="ctrl-spacer"></div>
-
-        <!-- Quality -->
-        <span class="quality-pill">1080p HD</span>
-
-        <!-- Theater -->
-        <button class="ctrl-btn" title="Theater Mode">
-          <i class="bi bi-layout-sidebar-reverse"></i>
-        </button>
-
-        <!-- Mini Player -->
-        <button class="ctrl-btn" title="Mini Player">
-          <i class="bi bi-pip"></i>
-        </button>
-
-        <!-- Fullscreen -->
-        <button class="ctrl-btn" id="fsBtn" title="Fullscreen">
-          <i class="bi bi-fullscreen" id="fsIcon"></i>
-        </button>
-      </div>
-
-    </div><!-- /video-container -->
-
-    <!-- BELOW VIDEO CONTENT -->
-    <div class="stage-lower">
-
-      <!-- Choose Media Source -->
-      <div class="section-hdr">
-        <span class="section-label">Choose Media Source</span>
-        <a href="#" class="link-red">+ Add Custom Stream (HLS/m3u8)</a>
-      </div>
-      <div class="media-src-row">
-        <button class="btn-src active" id="srcYt">
-          <i class="bi bi-youtube" style="color:#ff0000;"></i> YouTube
-        </button>
-        <button class="btn-src" id="srcScreen">
-          <i class="bi bi-display"></i> Screenshare
-        </button>
-        <button class="btn-src" id="srcUpload">
-          <i class="bi bi-cloud-upload"></i> Upload File
-        </button>
-      </div>
-
-      <!-- Playlist Queue -->
-      <div class="playlist-title-row">
-        <span class="playlist-heading">
-          <i class="bi bi-collection-play" style="color:#64748b;font-size:1rem;"></i>
-          Playlist Queue (3 Videos)
-        </span>
-        <button class="btn-queue">+ Queue URL</button>
-      </div>
-
-      <!-- Now Playing item -->
-      <div class="playlist-item">
-        <img
-          src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=140&q=80"
-          alt="thumb"
-          class="p-thumb"
-        >
-        <div class="p-info">
-          <span class="now-pill">NOW PLAYING</span>
-          <div class="p-title">Interstellar — Official Trailer</div>
-          <div class="p-meta">02:54 • Added by Alex</div>
-        </div>
-      </div>
-
-      <!-- Spacer so content isn't clipped by bottom bar -->
-      <div style="height: 0.5rem;"></div>
-
-    </div><!-- /stage-lower -->
-
-    <!-- BOTTOM BAR (mic + cam + paste) -->
-    <div class="stage-bottom">
-      <button class="btn-av" title="Microphone">
-        <i class="bi bi-mic-fill"></i>
-      </button>
-      <button class="btn-av" title="Camera">
-        <i class="bi bi-camera-video-fill"></i>
-      </button>
-      <input class="paste-input" type="text" id="pasteInput" placeholder="Paste YouTube or video link...">
-    </div>
-
-  </div><!-- /stage-col -->
-
-  <!-- ════════════════════════════
-       RIGHT SIDEBAR
-  ════════════════════════════ -->
-  <div class="sidebar-col">
-
-    <!-- Tab strip -->
-    <div class="sb-tabs">
-      <button class="sb-tab active" id="tabChatBtn" onclick="switchTab('chat')">
-        <i class="bi bi-chat"></i> Chat
-        <span class="tab-cnt">5</span>
-      </button>
-      <button class="sb-tab" id="tabPeopleBtn" onclick="switchTab('people')">
-        <i class="bi bi-people"></i> People
-        <span class="tab-cnt grey">4</span>
-      </button>
-    </div>
-
-    <!-- Invite button -->
-    <div class="invite-row">
-      <button class="btn-invite">
-        <i class="bi bi-person-plus-fill"></i> Invite
-      </button>
-    </div>
-
-    <!-- ── CHAT FEED ── -->
-    <div class="chat-feed" id="chatFeed">
-
-      <div class="msg">
-        <img class="msg-av"
-             src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80"
-             alt="Yasaru">
-        <div class="msg-body">
-          <div class="msg-hdr">
-            <span class="msg-name">Yasaru</span>
-            <span class="msg-time">10:32 AM</span>
+        <!-- 2. Choose Media Source Card -->
+        <section class="card-bordered">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="card-title-gray">CHOOSE MEDIA SOURCE</span>
+            <a class="link-red-action">+ Add Custom Stream (HLS/m3u8)</a>
           </div>
-          <p class="msg-text">Welcome everyone! Sound is on, let me know if audio volume is too loud for anyone 😊</p>
-        </div>
-      </div>
-
-      <div class="msg">
-        <img class="msg-av"
-             src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80"
-             alt="Udith">
-        <div class="msg-body">
-          <div class="msg-hdr">
-            <span class="msg-name">Udith</span>
-            <span class="msg-time">10:33 AM</span>
+          <div class="d-flex flex-wrap gap-2">
+            <button class="btn-source-pill active" id="btnSourceYoutube">
+              <i class="bi bi-youtube"></i>
+              <span>YouTube</span>
+            </button>
+            <button class="btn-source-pill" id="btnSourceScreen">
+              <i class="bi bi-display"></i>
+              <span>Screenshare</span>
+            </button>
+            <button class="btn-source-pill" id="btnSourceUpload">
+              <i class="bi bi-cloud-arrow-up"></i>
+              <span>Upload File</span>
+            </button>
           </div>
-          <p class="msg-text">Sound is crystal clear! Hans Zimmer's soundtrack always gives chills 🎵</p>
-        </div>
-      </div>
+        </section>
 
-      <div class="msg">
-        <img class="msg-av"
-             src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=80&q=80"
-             alt="Ramesh">
-        <div class="msg-body">
-          <div class="msg-hdr">
-            <span class="msg-name">Ramesh</span>
-            <span class="msg-time">10:35 AM</span>
+        <!-- 3. Playlist Queue Card -->
+        <section class="card-bordered">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="d-flex align-items-center gap-2 playlist-card-title">
+              <div class="playlist-icon-badge">
+                <i class="bi bi-collection-play-fill"></i>
+              </div>
+              <span>Playlist Queue (3 Videos)</span>
+            </div>
+            <button class="btn-queue-yellow">+ Queue URL</button>
           </div>
-          <p class="msg-text">I added the Hubble telescope 3D video to the queue right after this one!</p>
-        </div>
-      </div>
 
-    </div><!-- /chat-feed -->
+          <div class="playlist-now-playing-box d-flex align-items-center gap-2">
+            <img class="video-thumb-preview" src="https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=160&q=80" alt="Video Thumbnail">
+            <div class="d-flex flex-column">
+              <span class="badge-now-playing">NOW PLAYING</span>
+              <span class="queue-item-name">Interstellar — Official Trailer</span>
+              <span class="queue-item-meta">02:34 • Added by Alex</span>
+            </div>
+          </div>
+        </section>
 
-    <!-- ── PEOPLE FEED ── -->
-    <div class="people-feed" id="peopleFeed">
-      <div class="person">
-        <img class="person-av"
-             src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80"
-             alt="Yasaru">
-        <div>
-          <div class="person-name">Yasaru <span style="color:#d9232a;font-size:0.6rem;font-weight:800;">HOST</span></div>
-          <div class="person-role">Mic on · Host</div>
+        <!-- 4. Bottom Search Bar with Microphone and Camera icons -->
+        <div class="stage-bottom-search-bar">
+          <button class="btn-av-icon" title="Toggle Microphone">
+            <i class="bi bi-mic-fill"></i>
+          </button>
+          <button class="btn-av-icon" title="Toggle Camera">
+            <i class="bi bi-camera-video-fill"></i>
+          </button>
+          <div class="paste-input-container">
+            <i class="bi bi-search"></i>
+            <input type="text" class="input-paste-pill" placeholder="Paste YouTube or video link...">
+          </div>
         </div>
-      </div>
-      <div class="person">
-        <img class="person-av"
-             src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80"
-             alt="Udith">
-        <div>
-          <div class="person-name">Udith</div>
-          <div class="person-role">Mic off · Member</div>
+
+      </main>
+
+      <!-- ----------------------------------------------------
+           RIGHT SIDEBAR (CHAT & COMMUNICATION / col-12 col-lg-4)
+           Slightly wider for optimal message reading proportion
+           ---------------------------------------------------- -->
+      <aside class="col-12 col-lg-4 sidebar-col">
+
+        <!-- Top Switcher: Chat (3) vs People (4) -->
+        <div class="sidebar-top-tabs">
+          <div class="segmented-tab-control">
+            <button class="tab-btn active" id="tabChatBtn">
+              <i class="bi bi-chat-left-dots"></i>
+              <span>Chat</span>
+              <span class="badge-tab-count">3</span>
+            </button>
+            <button class="tab-btn" id="tabPeopleBtn">
+              <i class="bi bi-people"></i>
+              <span>People (4)</span>
+            </button>
+          </div>
         </div>
-      </div>
-      <div class="person">
-        <img class="person-av"
-             src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=80&q=80"
-             alt="Ramesh">
-        <div>
-          <div class="person-name">Ramesh</div>
-          <div class="person-role">Mic on · Member</div>
+
+        <!-- Invite CTA Button -->
+        <div class="sidebar-invite-row">
+          <button class="btn-invite-amber">
+            <i class="bi bi-person-plus-fill"></i>
+            <span>Invite</span>
+          </button>
         </div>
-      </div>
-      <div class="person">
-        <div class="person-av d-flex align-items-center justify-content-center fw-bold"
-             style="background:#ffc83b;color:#7a2200;font-size:0.85rem;">A</div>
-        <div>
-          <div class="person-name">Alex</div>
-          <div class="person-role">Guest</div>
+
+        <!-- Chat Messages Stream -->
+        <div class="messages-stream-container" id="chatStream">
+
+          <!-- Message 1: Yasaru -->
+          <div class="d-flex gap-2 align-items-start">
+            <img class="chat-user-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80" alt="Yasaru">
+            <div class="flex-grow-1 d-flex flex-column gap-1">
+              <div class="d-flex align-items-baseline gap-1">
+                <span class="chat-sender-name">Yasaru</span>
+                <span class="chat-sender-time">10:32 AM</span>
+              </div>
+              <div class="chat-bubble-gray">
+                Welcome everyone! Sound is on, let me know if audio volume is too loud for anyone 🍿
+              </div>
+            </div>
+          </div>
+
+          <!-- Message 2: Udith -->
+          <div class="d-flex gap-2 align-items-start">
+            <img class="chat-user-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80" alt="Udith">
+            <div class="flex-grow-1 d-flex flex-column gap-1">
+              <div class="d-flex align-items-baseline gap-1">
+                <span class="chat-sender-name">Udith</span>
+                <span class="chat-sender-time">10:33 AM</span>
+              </div>
+              <div class="chat-bubble-yellow-tint">
+                Sound is crystal clear! Hans Zimmer's soundtrack always gives chills 🙌
+              </div>
+            </div>
+          </div>
+
+          <!-- Message 3: Ramesh -->
+          <div class="d-flex gap-2 align-items-start">
+            <img class="chat-user-avatar" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=80&q=80" alt="Ramesh">
+            <div class="flex-grow-1 d-flex flex-column gap-1">
+              <div class="d-flex align-items-baseline gap-1">
+                <span class="chat-sender-name">Ramesh</span>
+                <span class="chat-sender-time">10:35 AM</span>
+              </div>
+              <div class="chat-bubble-gray">
+                I added the Hubble telescope 3D video to the queue right after this one!
+              </div>
+            </div>
+          </div>
+
         </div>
-      </div>
+
+        <!-- People Roster Stream (Toggled) -->
+        <div class="people-stream-container" id="peopleStream">
+          <div class="d-flex align-items-center gap-2">
+            <img class="chat-user-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80" alt="Yasaru">
+            <div>
+              <div class="chat-sender-name">Yasaru <span style="color:#dc2626;font-size:10px;">(Host)</span></div>
+              <div class="chat-sender-time">Connected · Mic On</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <img class="chat-user-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80" alt="Udith">
+            <div>
+              <div class="chat-sender-name">Udith</div>
+              <div class="chat-sender-time">Connected · Mic Off</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <img class="chat-user-avatar" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=80&q=80" alt="Ramesh">
+            <div>
+              <div class="chat-sender-name">Ramesh</div>
+              <div class="chat-sender-time">Connected · Mic On</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <div class="chat-user-avatar d-flex align-items-center justify-content-center fw-bold text-dark" style="background:#fbbf24;font-size:11px;">A</div>
+            <div>
+              <div class="chat-sender-name">Alex</div>
+              <div class="chat-sender-time">Guest</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar Footer: Emoji Reacts + Message Input -->
+        <div class="sidebar-footer-container">
+          <div class="d-flex align-items-center gap-1">
+            <button class="emoji-badge-btn" onclick="postReaction('❤️')">❤️</button>
+            <button class="emoji-badge-btn" onclick="postReaction('🍿')">🍿</button>
+            <button class="emoji-badge-btn" onclick="postReaction('😂')">😂</button>
+          </div>
+
+          <div class="chat-send-input-row">
+            <button class="btn-smile-icon">
+              <i class="bi bi-emoji-smile"></i>
+            </button>
+            <input type="text" class="chat-text-entry" id="chatInputBox" placeholder="Send message to room..." onkeydown="if(event.key==='Enter') sendChatMessage()">
+            <button class="btn-send-red" onclick="sendChatMessage()">
+              <i class="bi bi-send-fill"></i>
+            </button>
+          </div>
+        </div>
+
+      </aside>
+
     </div>
+  </div>
 
-    <!-- ── EMOJI ROW ── -->
-    <div class="emoji-row" id="emojiRow">
-      <button class="emoji-btn" onclick="spawnEmoji('❤️')">❤️</button>
-      <button class="emoji-btn" onclick="spawnEmoji('😂')">😂</button>
-      <button class="emoji-btn" onclick="spawnEmoji('😮')">😮</button>
-    </div>
+  <!-- Interactive JavaScript Logic -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const video = document.getElementById('html5Video');
+    const centerPlayBtn = document.getElementById('centerPlayBtn');
+    const ctrlPlayPauseBtn = document.getElementById('ctrlPlayPauseBtn');
+    const ctrlPlayPauseIcon = document.getElementById('ctrlPlayPauseIcon');
+    const timelineProgress = document.getElementById('timelineProgress');
+    const timelineScrubber = document.getElementById('timelineScrubber');
+    const timestampDisplay = document.getElementById('timestampDisplay');
+    const ctrlMuteBtn = document.getElementById('ctrlMuteBtn');
+    const ctrlVolumeIcon = document.getElementById('ctrlVolumeIcon');
+    const ctrlFullscreenBtn = document.getElementById('ctrlFullscreenBtn');
 
-    <!-- ── CHAT INPUT ── -->
-    <div class="chat-input-bar" id="chatInputBar">
-      <input class="chat-txt" id="chatInput" type="text"
-             placeholder="Send message to room..."
-             onkeydown="if(event.key==='Enter') sendMsg()">
-      <button class="btn-send" onclick="sendMsg()">
-        <i class="bi bi-send-fill"></i>
-      </button>
-    </div>
+    function formatTime(seconds) {
+      if (isNaN(seconds) || seconds === Infinity) return '00:00';
+      const m = Math.floor(seconds / 60);
+      const s = Math.floor(seconds % 60);
+      return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }
 
-  </div><!-- /sidebar-col -->
+    function toggleVideoPlay() {
+      if (video.paused) {
+        video.play();
+      } else {
+        video.pause();
+      }
+    }
 
-</div><!-- /room-body -->
+    centerPlayBtn.addEventListener('click', toggleVideoPlay);
+    ctrlPlayPauseBtn.addEventListener('click', toggleVideoPlay);
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-/* ═══════════════════════════════════════════
-   VIDEO PLAYER LOGIC
-═══════════════════════════════════════════ */
-const video       = document.getElementById('mainVideo');
-const bigPlayBtn  = document.getElementById('bigPlayBtn');
-const bigPlayIcon = document.getElementById('bigPlayIcon');
-const ppBtn       = document.getElementById('ppBtn');
-const ppIcon      = document.getElementById('ppIcon');
-const progressFill = document.getElementById('progressFill');
-const progressTrack = document.getElementById('progressTrack');
-const timeDisplay  = document.getElementById('timeDisplay');
-const volIcon      = document.getElementById('volIcon');
-const fsIcon       = document.getElementById('fsIcon');
-const syncToast    = document.getElementById('syncToast');
+    video.addEventListener('play', () => {
+      centerPlayBtn.style.display = 'none';
+      ctrlPlayPauseIcon.className = 'bi bi-pause-fill';
+    });
 
-function fmt(sec) {
-  if (isNaN(sec) || sec === Infinity) return '0:00';
-  const m = Math.floor(sec / 60);
-  const s = Math.floor(sec % 60);
-  return `${m}:${s.toString().padStart(2,'0')}`;
-}
+    video.addEventListener('pause', () => {
+      centerPlayBtn.style.display = 'flex';
+      ctrlPlayPauseIcon.className = 'bi bi-play-fill';
+    });
 
-function setPlayState(isPlaying) {
-  if (isPlaying) {
-    bigPlayBtn.style.display  = 'none';
-    ppIcon.className          = 'bi bi-pause-fill';
-    bigPlayIcon.className     = 'bi bi-pause-fill';
-  } else {
-    bigPlayBtn.style.display  = 'flex';
-    ppIcon.className          = 'bi bi-play-fill';
-    bigPlayIcon.className     = 'bi bi-play-fill';
-  }
-}
+    video.addEventListener('timeupdate', () => {
+      if (!video.duration) return;
+      const pct = (video.currentTime / video.duration) * 100;
+      timelineProgress.style.width = pct + '%';
+      timestampDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+    });
 
-// Big centered button
-bigPlayBtn.addEventListener('click', () => {
-  video.paused ? video.play() : video.pause();
-});
+    timelineScrubber.addEventListener('click', (e) => {
+      if (!video.duration) return;
+      const rect = timelineScrubber.getBoundingClientRect();
+      const pos = (e.clientX - rect.left) / rect.width;
+      video.currentTime = pos * video.duration;
+    });
 
-// Controls bar button
-ppBtn.addEventListener('click', () => {
-  video.paused ? video.play() : video.pause();
-});
+    ctrlMuteBtn.addEventListener('click', () => {
+      video.muted = !video.muted;
+      ctrlVolumeIcon.className = video.muted ? 'bi bi-volume-mute-fill' : 'bi bi-volume-up-fill';
+    });
 
-video.addEventListener('play',  () => setPlayState(true));
-video.addEventListener('pause', () => setPlayState(false));
-video.addEventListener('ended', () => setPlayState(false));
+    document.getElementById('ctrlRewindBtn').addEventListener('click', () => {
+      video.currentTime = Math.max(0, video.currentTime - 10);
+    });
 
-// Time update → progress bar
-video.addEventListener('timeupdate', () => {
-  if (!video.duration) return;
-  const pct = (video.currentTime / video.duration) * 100;
-  progressFill.style.width  = pct + '%';
-  timeDisplay.textContent   = fmt(video.currentTime) + ' / ' + fmt(video.duration);
-});
+    ctrlFullscreenBtn.addEventListener('click', () => {
+      const container = document.getElementById('videoCanvas');
+      if (!document.fullscreenElement) {
+        container.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen();
+      }
+    });
 
-// Scrub by clicking progress track
-progressTrack.addEventListener('click', (e) => {
-  if (!video.duration) return;
-  const rect = progressTrack.getBoundingClientRect();
-  const pct  = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-  video.currentTime = pct * video.duration;
-  showSyncToast(`Seeked to ${fmt(video.currentTime)}`);
-});
+    // Tab Switching (Chat vs People)
+    const tabChatBtn = document.getElementById('tabChatBtn');
+    const tabPeopleBtn = document.getElementById('tabPeopleBtn');
+    const chatStream = document.getElementById('chatStream');
+    const peopleStream = document.getElementById('peopleStream');
 
-// Rewind 10s
-document.getElementById('rewindBtn').addEventListener('click', () => {
-  video.currentTime = Math.max(0, video.currentTime - 10);
-  showSyncToast('Rewound 10 seconds');
-});
+    tabChatBtn.addEventListener('click', () => {
+      tabChatBtn.classList.add('active');
+      tabPeopleBtn.classList.remove('active');
+      chatStream.style.display = 'flex';
+      peopleStream.style.display = 'none';
+    });
 
-// Mute toggle
-document.getElementById('muteBtn').addEventListener('click', () => {
-  video.muted = !video.muted;
-  volIcon.className = video.muted ? 'bi bi-volume-mute-fill' : 'bi bi-volume-up-fill';
-});
+    tabPeopleBtn.addEventListener('click', () => {
+      tabPeopleBtn.classList.add('active');
+      tabChatBtn.classList.remove('active');
+      chatStream.style.display = 'none';
+      peopleStream.style.display = 'flex';
+    });
 
-// Fullscreen
-document.getElementById('fsBtn').addEventListener('click', () => {
-  const wrapper = document.getElementById('videoContainer');
-  if (!document.fullscreenElement) {
-    wrapper.requestFullscreen().catch(() => {});
-    fsIcon.className = 'bi bi-fullscreen-exit';
-  } else {
-    document.exitFullscreen();
-    fsIcon.className = 'bi bi-fullscreen';
-  }
-});
+    // Media source selection buttons
+    const sourceBtns = document.querySelectorAll('.btn-source-pill');
+    sourceBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        sourceBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
 
-// Sync toast helper
-let toastTimer;
-function showSyncToast(msg) {
-  syncToast.textContent = msg;
-  syncToast.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => syncToast.classList.remove('show'), 2500);
-}
+    // Send Chat Message
+    function sendChatMessage() {
+      const input = document.getElementById('chatInputBox');
+      const text = input.value.trim();
+      if (!text) return;
 
-/* ═══════════════════════════════════════════
-   MEDIA SOURCE BUTTONS
-═══════════════════════════════════════════ */
-document.querySelectorAll('.btn-src').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.btn-src').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-  });
-});
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-/* ═══════════════════════════════════════════
-   TAB SWITCHING
-═══════════════════════════════════════════ */
-function switchTab(tab) {
-  const chatFeed   = document.getElementById('chatFeed');
-  const peopleFeed = document.getElementById('peopleFeed');
-  const emojiRow   = document.getElementById('emojiRow');
-  const chatBar    = document.getElementById('chatInputBar');
-  const tabChat    = document.getElementById('tabChatBtn');
-  const tabPeople  = document.getElementById('tabPeopleBtn');
+      const msgEl = document.createElement('div');
+      msgEl.className = 'd-flex gap-2 align-items-start';
+      msgEl.innerHTML = `
+        <img class="chat-user-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80" alt="Yasaru">
+        <div class="flex-grow-1 d-flex flex-column gap-1">
+          <div class="d-flex align-items-baseline gap-1">
+            <span class="chat-sender-name">Yasaru</span>
+            <span class="chat-sender-time">${timeStr}</span>
+          </div>
+          <div class="chat-bubble-gray">
+            ${text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
+          </div>
+        </div>
+      `;
+      chatStream.appendChild(msgEl);
+      chatStream.scrollTop = chatStream.scrollHeight;
+      input.value = '';
+    }
 
-  if (tab === 'chat') {
-    chatFeed.style.display   = 'flex';
-    peopleFeed.classList.remove('show');
-    emojiRow.style.display   = 'flex';
-    chatBar.style.display    = 'flex';
-    tabChat.classList.add('active');
-    tabPeople.classList.remove('active');
-  } else {
-    chatFeed.style.display   = 'none';
-    peopleFeed.classList.add('show');
-    emojiRow.style.display   = 'none';
-    chatBar.style.display    = 'none';
-    tabPeople.classList.add('active');
-    tabChat.classList.remove('active');
-  }
-}
-
-/* ═══════════════════════════════════════════
-   SEND CHAT MESSAGE
-═══════════════════════════════════════════ */
-function sendMsg() {
-  const input = document.getElementById('chatInput');
-  const text  = input.value.trim();
-  if (!text) return;
-
-  const feed = document.getElementById('chatFeed');
-  const now  = new Date();
-  const time = now.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
-
-  const el = document.createElement('div');
-  el.className = 'msg';
-  el.innerHTML = `
-    <div class="msg-av" style="width:30px;height:30px;border-radius:50%;background:#d9232a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.8rem;flex-shrink:0;">Y</div>
-    <div class="msg-body">
-      <div class="msg-hdr">
-        <span class="msg-name">Yasaru</span>
-        <span class="msg-time">${time}</span>
-      </div>
-      <p class="msg-text">${text.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</p>
-    </div>`;
-  feed.appendChild(el);
-  feed.scrollTop = feed.scrollHeight;
-  input.value = '';
-}
-
-/* ═══════════════════════════════════════════
-   FLOATING EMOJI REACTIONS
-═══════════════════════════════════════════ */
-function spawnEmoji(emoji) {
-  const canvas = document.getElementById('emojiCanvas');
-  for (let i = 0; i < 2; i++) {
-    setTimeout(() => {
-      const el = document.createElement('div');
-      el.className = 'float-emoji';
-      el.textContent = emoji;
-      el.style.left = Math.floor(10 + Math.random() * 80) + '%';
-      canvas.appendChild(el);
-      setTimeout(() => el.remove(), 2500);
-    }, i * 200);
-  }
-}
-</script>
+    function postReaction(emoji) {
+      const input = document.getElementById('chatInputBox');
+      input.value += emoji;
+      input.focus();
+    }
+  </script>
 </body>
 </html>
