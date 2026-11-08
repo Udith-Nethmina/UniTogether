@@ -11,7 +11,8 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black)
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat&logo=nodedotjs&logoColor=white)
 ![Express.js](https://img.shields.io/badge/Express.js-000000?style=flat&logo=express&logoColor=white)
-![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=flat&logo=mongodb&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat&logo=sqlite&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat&logo=vercel&logoColor=white)
 ![Socket.io](https://img.shields.io/badge/Socket.io-010101?style=flat&logo=socketdotio&logoColor=white)
 
 </div>
@@ -67,15 +68,16 @@
 
 ## 🛠 Tech Stack
 
-| Layer      | Technology                       |
-|------------|----------------------------------|
-| Frontend   | HTML5, CSS3, Vanilla JavaScript  |
-| Backend    | Node.js, Express.js              |
-| Database   | MongoDB (via Mongoose)           |
-| Real-Time  | Socket.io (WebSockets)           |
-| Env Config | dotenv                           |
-| VCS        | Git & GitHub                     |
-| Dev Tools  | Figma, VS Code, MongoDB Compass  |
+| Layer      | Technology                                             |
+|------------|--------------------------------------------------------|
+| Frontend   | HTML5, CSS3, Bootstrap 5.3, Vanilla JavaScript (ES6+)  |
+| Backend    | Node.js, Express.js (REST API & Serverless Function)   |
+| Database   | SQLite (Local `backend/data/unitogether.db` & Turso)   |
+| Deployment | Vercel Serverless (`api/index.js` + `vercel.json`)     |
+| Real-Time  | Socket.io (WebSockets) + REST Sync Fallback            |
+| Env Config | dotenv                                                 |
+| VCS        | Git & GitHub                                           |
+| Dev Tools  | VS Code, Figma, SQLite Viewer                          |
 
 ---
 
@@ -83,23 +85,30 @@
 
 ```
 UniTogether/
-├── backend/                    # Node.js + Express server
-│   ├── config/                 # Database & app configuration
-│   ├── controllers/            # Route handler logic
-│   ├── models/                 # Mongoose data models
-│   ├── routes/                 # API route definitions
-│   ├── server.js               # Main server entry point
+├── api/                        # Vercel Serverless Function entry point
+│   └── index.js
+├── backend/                    # Node.js + Express backend
+│   ├── data/                   # SQLite database file (unitogether.db)
+│   ├── db/                     # SQLite client & schema initialization
+│   │   └── database.js
+│   ├── routes/                 # REST API endpoints (auth, rooms)
+│   │   ├── auth.js
+│   │   └── rooms.js
+│   ├── server.js               # Main Express app & Socket.io server
 │   └── package.json
 │
-├── frontend/                   # Vanilla HTML/CSS/JS client
-│   ├── assets/                 # Static assets (fonts, icons)
+├── frontend/                   # Client-side web application
+│   ├── assets/                 # Brand images and logos
 │   ├── css/
-│   │   └── style.css           # Global styles
+│   │   └── style.css           # Global modern styling
 │   ├── js/
-│   │   └── app.js              # Main client-side JS
-│   └── index.html              # Main entry point
+│   │   ├── api.js              # REST API client
+│   │   └── app.js              # State management & player logic
+│   ├── pages/                  # Subpages (login, rooms, room, profile)
+│   └── index.html              # Landing page
 │
-├── images/                     # Project logos & branding assets
+├── package.json                # Root package for Vercel deployment
+├── vercel.json                 # Vercel rewrites & routing configuration
 ├── .gitignore
 └── README.md
 ```
@@ -112,7 +121,6 @@ UniTogether/
 
 Make sure you have the following installed:
 - [Node.js](https://nodejs.org/) (v18 or later)
-- [MongoDB](https://www.mongodb.com/) (local or [MongoDB Atlas](https://www.mongodb.com/atlas))
 - [Git](https://git-scm.com/)
 
 ### 1. Clone the Repository
@@ -122,52 +130,62 @@ git clone https://github.com/your-username/UniTogether.git
 cd UniTogether
 ```
 
-### 2. Set Up the Backend
+### 2. Local Backend & SQLite Setup
+
+No separate database installation is needed! The project automatically initializes a local **SQLite** database (`backend/data/unitogether.db`) and seeds it with demo accounts and rooms on startup.
 
 ```bash
 cd backend
 npm install
-```
-
-Create a `.env` file inside the `backend/` folder (see [Environment Variables](#-environment-variables)):
-
-```bash
-cp .env.example .env
-```
-
-Start the backend server:
-
-```bash
 node server.js
 ```
 
-The server will run at **http://localhost:5000** (or your configured port).
+The server will run at **http://localhost:5000**.
 
 ### 3. Open the Frontend
 
-Simply open `frontend/index.html` in your browser, **or** serve it using a local server:
+You can simply open `frontend/index.html` in your browser, or run a local server:
 
 ```bash
-# Using VS Code Live Server extension, or:
+# From the root folder:
 npx serve frontend
 ```
 
 ---
 
+## ☁️ Deployment to Vercel
+
+The project is pre-configured for one-click deployment on **[Vercel](https://vercel.com/)**:
+
+1. **Push your code to GitHub**.
+2. **Import the repository into Vercel**:
+   - Framework Preset: **Other**
+   - Root Directory: `./` (leave default)
+3. **Deploy**:
+   - Vercel automatically runs `api/index.js` as serverless API routes (`/api/*`).
+   - All static pages and assets in `frontend/` are served automatically.
+4. *(Optional - Cloud SQLite via Turso)*:
+   - For persistent cloud database across serverless invocations, set the environment variable:
+     - `TURSO_DATABASE_URL`: `libsql://your-db.turso.io`
+     - `TURSO_AUTH_TOKEN`: `your-turso-auth-token`
+
+---
+
 ## 🔐 Environment Variables
 
-Create a `.env` file inside `backend/` with the following variables:
+Create an optional `.env` file inside `backend/` for local configuration:
 
 ```env
 # Server
 PORT=5000
 NODE_ENV=development
 
-# MongoDB
-MONGO_URI=mongodb://localhost:27017/unitogether
+# Authentication
+JWT_SECRET=unitogether_jwt_secret_key_2025
 
-# (Future) JWT Secret
-JWT_SECRET=your_super_secret_key_here
+# Optional: Remote Turso SQLite (leave blank for local file SQLite)
+# TURSO_DATABASE_URL=libsql://your-database.turso.io
+# TURSO_AUTH_TOKEN=your_auth_token_here
 ```
 
 > ⚠️ **Never commit your `.env` file to Git!** It is already listed in `.gitignore`.
@@ -178,9 +196,9 @@ JWT_SECRET=your_super_secret_key_here
 
 | Week | Focus Area | Key Deliverables |
 |------|-----------|-----------------|
-| **Week 1** (Nov 3–9) | Foundation & Auth | Project setup, Login/Register UI & backend, MongoDB connection, basic room creation |
+| **Week 1** (Nov 3–9) | Foundation & Auth | Project setup, Login/Register UI & backend, SQLite schema, basic room creation |
 | **Week 2** (Nov 10–16) | Core Features | Video sync engine (Socket.io), screen sharing (WebRTC), room layout, member list |
-| **Week 3** (Nov 17–22) | Polish & Deployment | Admin controls, dark/light mode, final testing, bug fixes, deployment |
+| **Week 3** (Nov 17–22) | Polish & Deployment | Admin controls, dark/light mode, final testing, bug fixes, Vercel deployment |
 
 ---
 
@@ -189,7 +207,7 @@ JWT_SECRET=your_super_secret_key_here
 | Role | Responsibilities |
 |------|----------------|
 | **Frontend Developers** | HTML/CSS/JS UI, Figma mockups, complete page designs |
-| **Backend Developers** | Express API, MongoDB models, Socket.io integration |
+| **Backend Developers** | Express API, SQLite models, Socket.io integration |
 | **Full-Stack / Integration** | WebRTC, session management, testing & QA |
 
 ---

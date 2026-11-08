@@ -37,12 +37,19 @@
        ======================================================== */
     .uni-navbar {
       height: 54px;
+      min-height: 54px;
       background-color: #dc2626;
       border-bottom: 1px solid #b91c1c;
       position: sticky;
       top: 0;
       z-index: 1030;
       padding: 0 28px;
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      box-sizing: border-box !important;
+      width: 100%;
     }
 
     .brand-title {
@@ -51,10 +58,22 @@
       letter-spacing: -0.02em;
       line-height: 1;
       text-decoration: none;
+      display: flex !important;
+      align-items: center !important;
     }
 
     .brand-title .uni-part { color: #ffffff; }
     .brand-title .together-part { color: #facc15; }
+
+    .nav-center-links {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 24px !important;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
 
     .nav-center-links a {
       font-size: 14px;
@@ -73,8 +92,8 @@
     }
 
     .nav-auth-container {
-      display: flex;
-      align-items: center;
+      display: flex !important;
+      align-items: center !important;
       position: relative;
     }
 
@@ -1422,6 +1441,8 @@
   <!-- App Toast Notification Container -->
   <div class="app-toast-container" id="appToastContainer"></div>
 
+  <!-- API Client -->
+  <script src="js/api.js"></script>
   <!-- Application Logic & Navbar Auth State -->
   <script src="js/app.js"></script>
 </body>

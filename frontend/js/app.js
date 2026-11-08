@@ -281,7 +281,7 @@ function initAuthPage() {
 
   // Login Form Submission
   if (loginForm) {
-    loginForm.addEventListener('submit', (e) => {
+    loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('loginEmail').value.trim();
       const pwd = document.getElementById('loginPassword').value.trim();
@@ -291,14 +291,47 @@ function initAuthPage() {
         return;
       }
 
-      // Simulate Authentication Success
-      AppState.currentUser = {
-        name: email.split('@')[0].replace('.', ' ').replace(/(^\w|\s\w)/g, m => m.toUpperCase()),
-        email: email,
-        role: 'host',
-        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80',
-        isGuest: false
-      };
+      const submitBtn = loginForm.querySelector('button[type="submit"]');
+      const originalBtnText = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Signing in...';
+      }
+
+      let authedUser = null;
+
+      // Try Backend SQLite / Vercel API
+      if (typeof ApiClient !== 'undefined' && ApiClient.login) {
+        try {
+          const res = await ApiClient.login(email, pwd);
+          if (res && res.user) {
+            authedUser = res.user;
+          }
+        } catch (err) {
+          console.warn('API Login error, checking if offline or credentials mismatch:', err.message);
+          if (err.message && (err.message.includes('Invalid') || err.message.includes('not found'))) {
+            showToast(err.message, 'danger');
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = originalBtnText;
+            }
+            return;
+          }
+        }
+      }
+
+      // Offline / fallback demo user
+      if (!authedUser) {
+        authedUser = {
+          name: email.split('@')[0].replace('.', ' ').replace(/(^\w|\s\w)/g, m => m.toUpperCase()),
+          email: email,
+          role: 'host',
+          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80',
+          isGuest: false
+        };
+      }
+
+      AppState.currentUser = authedUser;
       localStorage.setItem('unitogether_user', JSON.stringify(AppState.currentUser));
       updateNavbarAuth();
 
@@ -313,7 +346,7 @@ function initAuthPage() {
 
   // Sign Up Form Submission
   if (signupForm) {
-    signupForm.addEventListener('submit', (e) => {
+    signupForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = document.getElementById('signupFullName').value.trim();
       const email = document.getElementById('signupEmail').value.trim();
@@ -325,14 +358,48 @@ function initAuthPage() {
         return;
       }
 
-      AppState.currentUser = {
-        name: name,
-        email: email,
-        faculty: faculty,
-        role: 'host',
-        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80',
-        isGuest: false
-      };
+      const submitBtn = signupForm.querySelector('button[type="submit"]');
+      const originalBtnText = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating account...';
+      }
+
+      let authedUser = null;
+
+      // Try Backend SQLite / Vercel API
+      if (typeof ApiClient !== 'undefined' && ApiClient.register) {
+        try {
+          const res = await ApiClient.register(name, email, pwd, faculty);
+          if (res && res.user) {
+            authedUser = res.user;
+          }
+        } catch (err) {
+          console.warn('API Register error, checking if offline or exists:', err.message);
+          if (err.message && err.message.includes('already registered')) {
+            showToast(err.message, 'warning');
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = originalBtnText;
+            }
+            return;
+          }
+        }
+      }
+
+      // Offline / fallback demo user
+      if (!authedUser) {
+        authedUser = {
+          name: name,
+          email: email,
+          faculty: faculty,
+          role: 'host',
+          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80',
+          isGuest: false
+        };
+      }
+
+      AppState.currentUser = authedUser;
       localStorage.setItem('unitogether_user', JSON.stringify(AppState.currentUser));
       updateNavbarAuth();
 
@@ -384,24 +451,7 @@ function initAuthPage() {
     });
   }
 
-  const btnLearn = document.getElementById('btnLearnSso');
-  if (btnLearn) {
-    btnLearn.addEventListener('click', () => {
-      showToast('Authenticating via University LEARN LMS Portal...', 'warning');
-      setTimeout(() => {
-        AppState.currentUser = {
-          name: 'Mandira Senanayake',
-          email: 'mandira@learn.ac.lk',
-          role: 'host',
-          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80',
-          isGuest: false
-        };
-        localStorage.setItem('unitogether_user', JSON.stringify(AppState.currentUser));
-        updateNavbarAuth();
-        window.location.href = getPostLoginRedirectUrl();
-      }, 900);
-    });
-  }
+
 
   // Forgot Password Recovery Flow
   const forgotForm = document.getElementById('forgotPasswordForm');

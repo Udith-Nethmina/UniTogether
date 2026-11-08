@@ -25,12 +25,19 @@
     /* Faithful Red Navbar matching index.html */
     .uni-navbar {
       height: 54px;
+      min-height: 54px;
       background-color: #dc2626;
       border-bottom: 1px solid #b91c1c;
       position: sticky;
       top: 0;
       z-index: 1030;
       padding: 0 28px;
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      box-sizing: border-box !important;
+      width: 100%;
     }
 
     .brand-title {
@@ -39,25 +46,38 @@
       letter-spacing: -0.02em;
       line-height: 1;
       text-decoration: none;
+      display: flex !important;
+      align-items: center !important;
     }
 
     .brand-title .uni-part { color: #ffffff; }
     .brand-title .together-part { color: #facc15; }
 
+    .nav-center-links {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 24px !important;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
     .nav-center-links a {
       font-size: 14px;
       font-weight: 600;
-      text-decoration: none;
-      color: #ffffff;
-      transition: opacity 0.15s;
+      text-decoration: none !important;
+      color: #ffffff !important;
+      transition: opacity 0.15s, color 0.15s;
     }
 
     .nav-center-links a.active {
-      color: #facc15;
+      color: #facc15 !important;
     }
 
     .nav-center-links a:hover {
-      opacity: 0.85;
+      opacity: 0.9;
+      color: #facc15 !important;
     }
 
     .btn-sign-in {
@@ -100,6 +120,40 @@
     .btn-user-badge:hover {
       background-color: #eab308;
     }
+
+    /* Strict Zero Scroll Lock */
+    html, body.auth-page-body {
+      height: 100vh !important;
+      max-height: 100vh !important;
+      overflow: hidden !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    .auth-page-wrapper {
+      height: calc(100vh - 54px) !important;
+      max-height: calc(100vh - 54px) !important;
+      min-height: 0 !important;
+      padding: 0.5rem 1.5rem !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      overflow: hidden !important;
+    }
+
+    .auth-container-card {
+      max-height: calc(100vh - 74px) !important;
+      margin: auto !important;
+      overflow: hidden !important;
+    }
+
+    .auth-form-area {
+      padding: 1.25rem 2rem !important;
+    }
+
+    .auth-hero-banner {
+      padding: 1.5rem 1.75rem !important;
+    }
   </style>
 </head>
 <body class="auth-page-body">
@@ -107,19 +161,17 @@
   <!-- ========================================================
        TOP GLOBAL HEADER
        ======================================================== -->
-  <header class="uni-navbar d-flex align-items-center justify-content-between">
-    <div class="d-flex align-items-center gap-3">
-      <a href="../index.html" class="brand-title d-flex align-items-center">
-        <span class="uni-part">Uni</span><span class="together-part">Together</span>
-      </a>
+  <header class="uni-navbar px-3 px-md-4 d-flex align-items-center justify-content-between">
+    <a href="../index.html" class="brand-title d-flex align-items-center">
+      <span class="uni-part">Uni</span><span class="together-part">Together</span>
+    </a>
 
-      <nav class="nav-center-links d-none d-md-flex align-items-center gap-4 ms-3">
-        <a href="../index.html">Home</a>
-        <a href="rooms.html">Manage Rooms</a>
-        <a href="../index.html#features">Features</a>
-        <a href="../index.html#how-it-works">How It Works</a>
-      </nav>
-    </div>
+    <nav class="nav-center-links d-none d-md-flex align-items-center gap-4">
+      <a href="../index.html">Home</a>
+      <a href="rooms.html">Manage Rooms</a>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#how-it-works">How It Works</a>
+    </nav>
 
     <!-- Right Header Action: Dynamic Auth Container -->
     <div class="nav-auth-container" id="navAuthContainer">
@@ -196,12 +248,6 @@
               <i class="bi bi-facebook" style="color: #1877F2; font-size: 1.05rem;"></i>
               <span>Facebook</span>
             </button>
-
-            <!-- University LEARN Portal -->
-            <button type="button" class="btn-sso" id="btnLearnSso">
-              <i class="bi bi-mortarboard-fill text-danger" style="font-size: 1.05rem;"></i>
-              <span>LEARN LMS</span>
-            </button>
           </div>
 
           <!-- Divider -->
@@ -245,9 +291,6 @@
                   value="student123" 
                   required
                 >
-                <button type="button" class="btn-password-toggle" id="toggleLoginPasswordBtn" aria-label="Toggle password view">
-                  <i class="bi bi-eye"></i>
-                </button>
               </div>
             </div>
 
@@ -269,14 +312,6 @@
               <span class="badge bg-light text-muted border py-1 px-2">
                 <i class="bi bi-info-circle me-1"></i> Demo: yasaru@university.ac.lk / student123
               </span>
-            </div>
-
-            <!-- Instant Guest Access Button -->
-            <div class="guest-access-strip mt-3 text-center">
-              <span class="small text-muted me-1">Just dropping by?</span>
-              <button type="button" class="btn-guest-link" data-bs-toggle="modal" data-bs-target="#guestAccessModal">
-                Join as Instant Guest <i class="bi bi-chevron-right"></i>
-              </button>
             </div>
           </form>
 
@@ -339,9 +374,6 @@
                   placeholder="At least 8 characters"
                   required
                 >
-                <button type="button" class="btn-password-toggle" id="toggleSignupPasswordBtn" aria-label="Toggle password view">
-                  <i class="bi bi-eye"></i>
-                </button>
               </div>
             </div>
 
@@ -470,6 +502,8 @@
 
   <!-- Bootstrap 5.3 JS Bundle -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- API Client -->
+  <script src="../js/api.js"></script>
   <!-- Application Logic -->
   <script src="../js/app.js"></script>
 </body>
