@@ -8,13 +8,7 @@
 // ============================================================================
 
 const AppState = {
-  currentUser: JSON.parse(localStorage.getItem('unitogether_user')) || {
-    name: 'Yasaru Bandara',
-    email: 'yasaru@university.ac.lk',
-    role: 'host',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80',
-    isGuest: false
-  },
+  currentUser: JSON.parse(localStorage.getItem('unitogether_user')) || null,
   activeRoom: JSON.parse(localStorage.getItem('unitogether_active_room')) || {
     code: 'UNI-8842',
     title: 'CS204: Algorithms & Data Structures - Final Exam Review 🍿',
@@ -30,15 +24,166 @@ const AppState = {
 };
 
 // ============================================================================
-// Initialization
+// Initialization & Navigation Bar Auth State
 // ============================================================================
 
 document.addEventListener('DOMContentLoaded', () => {
+  initNavbarAuth();
   initAuthPage();
   initHubPage();
   initRoomPage();
   initProfilePage();
 });
+
+// Determine relative paths for root (index.html) vs /pages/
+function isInsidePagesDir() {
+  const p = window.location.pathname.replace(/\\/g, '/').toLowerCase();
+  return p.includes('/pages/') || p.endsWith('/pages') || p.includes('/pages/index.html');
+}
+
+// Retrieve post-login return URL (redirects user back to previous page e.g. home)
+function getPostLoginRedirectUrl() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const redirectParam = params.get('redirect');
+    if (redirectParam) {
+      const decoded = decodeURIComponent(redirectParam);
+      if (!decoded.toLowerCase().includes('login.html')) {
+        return decoded;
+      }
+    }
+    if (document.referrer) {
+      const ref = document.referrer;
+      if (!ref.toLowerCase().includes('login.html')) {
+        return ref;
+      }
+    }
+  } catch (err) {
+    console.warn('Redirect parsing error:', err);
+  }
+  return isInsidePagesDir() ? 'rooms.html' : 'pages/rooms.html';
+}
+
+function initNavbarAuth() {
+  updateNavbarAuth();
+}
+
+function updateNavbarAuth() {
+  const container = document.getElementById('navAuthContainer');
+  if (!container) return;
+
+  const user = AppState.currentUser;
+  const inPages = isInsidePagesDir();
+
+  const currentUrl = window.location.href;
+  const isLoginPage = window.location.pathname.toLowerCase().includes('login.html');
+  const redirectQuery = isLoginPage ? '' : '?redirect=' + encodeURIComponent(currentUrl);
+
+  const loginUrl = (inPages ? 'login.html' : 'pages/login.html') + redirectQuery;
+  const roomsUrl = inPages ? 'rooms.html' : 'pages/rooms.html';
+  const homeUrl = inPages ? '../index.html' : 'index.html';
+
+  if (!user || (!user.name && !user.email)) {
+    // ------------------------------------------------------------------------
+    // Logged OUT: Display "SIGN IN" Button linking to login.html with return URL
+    // ------------------------------------------------------------------------
+    container.innerHTML = `
+      <a href="${loginUrl}" class="btn-sign-in" id="navSignInBtn">
+        SIGN IN
+      </a>
+    `;
+  } else {
+    // ------------------------------------------------------------------------
+    // Logged IN: Display User's Name with Dropdown
+    // ------------------------------------------------------------------------
+    const rawName = user.name || (user.email ? user.email.split('@')[0] : 'User');
+    const firstName = rawName.trim().split(' ')[0].toUpperCase();
+    const isGuest = !!user.isGuest;
+
+    container.innerHTML = `
+      <div class="user-dropdown-wrapper position-relative d-inline-block">
+        <button class="btn-user-badge d-flex align-items-center gap-2" type="button" id="userMenuDropdown" aria-expanded="false">
+          <i class="bi bi-person-circle"></i>
+          <span>${firstName}</span>
+          <i class="bi bi-caret-down-fill" style="font-size: 0.65rem; transition: transform 0.2s;" id="userMenuChevron"></i>
+        </button>
+        <div class="user-custom-dropdown" id="userDropdownMenu" style="display: none;">
+          <div class="px-3 py-2 bg-light border-bottom">
+            <div class="fw-bold text-dark text-truncate">${user.name || 'Student'}</div>
+            <div class="text-muted small text-truncate" style="font-size: 11px;">${user.email || (isGuest ? 'Guest Session' : 'Student Account')}</div>
+          </div>
+          <div class="py-1">
+            <a class="dropdown-item py-2 px-3 d-flex align-items-center gap-2 text-dark" href="${roomsUrl}">
+              <i class="bi bi-grid-fill text-danger"></i> Manage Rooms
+            </a>
+            <a class="dropdown-item py-2 px-3 d-flex align-items-center gap-2 text-dark" href="${homeUrl}">
+              <i class="bi bi-house-door-fill text-secondary"></i> Home
+            </a>
+          </div>
+          <div class="border-top py-1">
+            <button class="dropdown-item py-2 px-3 d-flex align-items-center gap-2 text-danger fw-bold w-100 text-start bg-transparent border-0" id="navSignOutBtn" type="button">
+              <i class="bi bi-box-arrow-right"></i> Sign Out
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Pure DOM toggle handler - 100% reliable across all browsers & pages
+    const userBtn = document.getElementById('userMenuDropdown');
+    const userMenu = document.getElementById('userDropdownMenu');
+    const userChevron = document.getElementById('userMenuChevron');
+
+    if (userBtn && userMenu) {
+      userBtn.onclick = function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const isHidden = (userMenu.style.display === 'none' || !userMenu.style.display);
+        userMenu.style.display = isHidden ? 'block' : 'none';
+        userBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+        if (userChevron) {
+          userChevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+      };
+
+      // Close dropdown when clicking anywhere else
+      document.addEventListener('click', function (e) {
+        if (userMenu.style.display === 'block') {
+          if (!userMenu.contains(e.target) && e.target !== userBtn && !userBtn.contains(e.target)) {
+            userMenu.style.display = 'none';
+            userBtn.setAttribute('aria-expanded', 'false');
+            if (userChevron) userChevron.style.transform = 'rotate(0deg)';
+          }
+        }
+      });
+    }
+
+    // Sign out button handler
+    const signOutBtn = document.getElementById('navSignOutBtn');
+    if (signOutBtn) {
+      signOutBtn.onclick = function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        handleUserSignOut();
+      };
+    }
+  }
+}
+
+function handleUserSignOut() {
+  localStorage.removeItem('unitogether_user');
+  AppState.currentUser = null;
+  updateNavbarAuth();
+  showToast('You have signed out successfully.', 'info');
+
+  const inPages = isInsidePagesDir();
+  const path = window.location.pathname.replace(/\\/g, '/').toLowerCase();
+  if (path.includes('room.html') || path.includes('profile.html')) {
+    setTimeout(() => {
+      window.location.href = inPages ? 'rooms.html' : 'pages/rooms.html';
+    }, 600);
+  }
+}
 
 // ============================================================================
 // Toast Notification Utility
@@ -148,18 +293,21 @@ function initAuthPage() {
 
       // Simulate Authentication Success
       AppState.currentUser = {
-        name: email.split('@')[0].replace('.', ' '),
+        name: email.split('@')[0].replace('.', ' ').replace(/(^\w|\s\w)/g, m => m.toUpperCase()),
         email: email,
         role: 'host',
         avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80',
         isGuest: false
       };
       localStorage.setItem('unitogether_user', JSON.stringify(AppState.currentUser));
+      updateNavbarAuth();
 
-      showToast(`Welcome back, ${AppState.currentUser.name}! Redirecting to hub...`, 'success');
+      const returnUrl = getPostLoginRedirectUrl();
+      const isHome = returnUrl.toLowerCase().includes('index.html') || returnUrl.endsWith('/') || returnUrl.endsWith('frontend');
+      showToast(`Welcome back, ${AppState.currentUser.name}! Returning to ${isHome ? 'Home' : 'Workspace'}...`, 'success');
       setTimeout(() => {
-        window.location.href = 'pages/rooms.html';
-      }, 800);
+        window.location.href = returnUrl;
+      }, 700);
     });
   }
 
@@ -186,11 +334,14 @@ function initAuthPage() {
         isGuest: false
       };
       localStorage.setItem('unitogether_user', JSON.stringify(AppState.currentUser));
+      updateNavbarAuth();
 
+      const returnUrl = getPostLoginRedirectUrl();
+      const isHome = returnUrl.toLowerCase().includes('index.html') || returnUrl.endsWith('/') || returnUrl.endsWith('frontend');
       showToast(`Account created successfully! Welcome to UniTogether.`, 'success');
       setTimeout(() => {
-        window.location.href = 'pages/rooms.html';
-      }, 800);
+        window.location.href = returnUrl;
+      }, 700);
     });
   }
 
@@ -201,15 +352,16 @@ function initAuthPage() {
       showToast('Connecting with Google Student SSO...', 'info');
       setTimeout(() => {
         AppState.currentUser = {
-          name: 'Yasaru Bandara (Google)',
+          name: 'Yasaru Bandara',
           email: 'yasaru@my.university.ac.lk',
           role: 'host',
           avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80',
           isGuest: false
         };
         localStorage.setItem('unitogether_user', JSON.stringify(AppState.currentUser));
-        window.location.href = 'pages/rooms.html';
-      }, 1000);
+        updateNavbarAuth();
+        window.location.href = getPostLoginRedirectUrl();
+      }, 900);
     });
   }
 
@@ -218,8 +370,17 @@ function initAuthPage() {
     btnFacebook.addEventListener('click', () => {
       showToast('Connecting with Facebook...', 'info');
       setTimeout(() => {
-        window.location.href = 'pages/rooms.html';
-      }, 1000);
+        AppState.currentUser = {
+          name: 'Yasaru Bandara',
+          email: 'yasaru@facebook.user',
+          role: 'host',
+          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80',
+          isGuest: false
+        };
+        localStorage.setItem('unitogether_user', JSON.stringify(AppState.currentUser));
+        updateNavbarAuth();
+        window.location.href = getPostLoginRedirectUrl();
+      }, 900);
     });
   }
 
@@ -229,15 +390,16 @@ function initAuthPage() {
       showToast('Authenticating via University LEARN LMS Portal...', 'warning');
       setTimeout(() => {
         AppState.currentUser = {
-          name: 'Mandira (LEARN User)',
+          name: 'Mandira Senanayake',
           email: 'mandira@learn.ac.lk',
           role: 'host',
           avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80',
           isGuest: false
         };
         localStorage.setItem('unitogether_user', JSON.stringify(AppState.currentUser));
-        window.location.href = 'pages/rooms.html';
-      }, 1200);
+        updateNavbarAuth();
+        window.location.href = getPostLoginRedirectUrl();
+      }, 900);
     });
   }
 
@@ -303,10 +465,11 @@ function initAuthPage() {
         isGuest: true
       };
       localStorage.setItem('unitogether_user', JSON.stringify(AppState.currentUser));
+      updateNavbarAuth();
 
       showToast(`Entering room as ${nickname}...`, 'success');
       setTimeout(() => {
-        window.location.href = `pages/room.html?room=${joinCode}`;
+        window.location.href = isInsidePagesDir() ? `room.html?room=${joinCode}` : `pages/room.html?room=${joinCode}`;
       }, 700);
     });
   }

@@ -69,17 +69,101 @@
       opacity: 0.85;
     }
 
-    .btn-user-badge {
+    .nav-auth-container {
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+
+    .user-dropdown-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+
+    .user-custom-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 220px;
+      background-color: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      z-index: 99999;
+    }
+
+    .user-custom-dropdown .dropdown-item {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      padding: 8px 16px;
+      clear: both;
+      font-weight: 500;
+      font-size: 13px;
+      color: #1f2937;
+      text-decoration: none;
+      background-color: transparent;
+      border: 0;
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .user-custom-dropdown .dropdown-item:hover {
+      background-color: #f3f4f6;
+      color: #111827;
+    }
+
+    .user-custom-dropdown .dropdown-item:active {
+      background-color: #e5e7eb;
+    }
+
+    .btn-sign-in {
       background-color: #facc15;
-      color: #450a0a;
-      font-size: 11.5px;
+      color: #450a0a !important;
+      font-size: 12px;
       font-weight: 800;
-      letter-spacing: 0.05em;
-      padding: 5px 16px;
+      letter-spacing: 0.06em;
+      padding: 6px 18px;
       border-radius: 9999px;
       border: none;
       box-shadow: 0 1px 2px rgba(0,0,0,0.08);
       cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .btn-sign-in:hover {
+      background-color: #eab308;
+      color: #450a0a !important;
+      transform: translateY(-1px);
+    }
+
+    .btn-user-badge {
+      background-color: #facc15;
+      color: #450a0a !important;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      border: none;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .btn-user-badge:hover, .btn-user-badge:focus {
+      background-color: #eab308;
+      color: #450a0a !important;
+      transform: translateY(-1px);
     }
 
     /* ========================================================
@@ -103,7 +187,7 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
-      padding: 14px 22px;
+      padding: 10px 14px;
     }
 
     .stage-col::-webkit-scrollbar,
@@ -117,7 +201,8 @@
     }
 
     /* --------------------------------------------------------
-       VIDEO PLAYER (INCREASED HEIGHT, BALANCED HORIZONTAL LENGTH)
+       VIDEO PLAYER (FULL HORIZONTAL WIDESCREEN 16:9 RATIO)
+       Maximum width expansion without vertical squeeze
        -------------------------------------------------------- */
     .video-player-frame {
       width: 100%;
@@ -131,12 +216,14 @@
 
     .video-ratio-box {
       width: 100%;
-      height: 52vh; /* Generous height as requested */
-      min-height: 310px;
-      max-height: 56vh;
+      aspect-ratio: 16 / 9;
+      max-height: calc(100vh - 190px);
       position: relative;
       background-color: #000000;
       margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     #html5Video {
@@ -512,17 +599,18 @@
       flex: 1;
       border: none;
       background: transparent;
-      padding: 4px 0;
+      padding: 4px 2px;
       border-radius: 5px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      font-size: 11.5px;
+      gap: 4px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       color: #4b5563;
       transition: all 0.15s;
+      white-space: nowrap;
     }
 
     .tab-btn.active {
@@ -572,6 +660,25 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+
+    .queue-stream-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background-color: #fafbfc;
+    }
+
+    .queue-item-card {
+      transition: all 0.15s ease;
+    }
+
+    .queue-item-card:hover {
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06) !important;
+      transform: translateY(-1px);
     }
 
     .chat-user-avatar {
@@ -709,7 +816,10 @@
       <a href="#">How It Works</a>
     </nav>
 
-    <button class="btn-user-badge">YASARU</button>
+    <!-- Dynamic Auth Container -->
+    <div class="nav-auth-container" id="navAuthContainer">
+      <button class="btn-user-badge">YASARU</button>
+    </div>
   </header>
 
   <!-- ========================================================
@@ -719,12 +829,12 @@
     <div class="row g-0 h-100">
 
       <!-- ----------------------------------------------------
-           LEFT STAGE (VIDEO & MEDIA / col-12 col-lg-8)
-           Reduced horizontal stretch, increased vertical presence
+           LEFT STAGE (VIDEO & MEDIA / col-12 col-lg-9)
+           Wider player canvas & expanded viewing experience
            ---------------------------------------------------- -->
-      <main class="col-12 col-lg-8 stage-col">
+      <main class="col-12 col-lg-9 stage-col">
 
-        <!-- 1. Video Player Container (Height increased, length reduced) -->
+        <!-- 1. Video Player Container (Widescreen Cinema 16:9) -->
         <div class="video-player-frame" id="videoCanvas">
           <div class="video-ratio-box">
             <video id="html5Video" preload="metadata" playsinline>
@@ -808,29 +918,7 @@
           </div>
         </section>
 
-        <!-- 3. Playlist Queue Card -->
-        <section class="card-bordered">
-          <div class="d-flex align-items-center justify-content-between mb-2">
-            <div class="d-flex align-items-center gap-2 playlist-card-title">
-              <div class="playlist-icon-badge">
-                <i class="bi bi-collection-play-fill"></i>
-              </div>
-              <span>Playlist Queue (3 Videos)</span>
-            </div>
-            <button class="btn-queue-yellow">+ Queue URL</button>
-          </div>
-
-          <div class="playlist-now-playing-box d-flex align-items-center gap-2">
-            <img class="video-thumb-preview" src="https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=160&q=80" alt="Video Thumbnail">
-            <div class="d-flex flex-column">
-              <span class="badge-now-playing">NOW PLAYING</span>
-              <span class="queue-item-name">Interstellar — Official Trailer</span>
-              <span class="queue-item-meta">02:34 • Added by Alex</span>
-            </div>
-          </div>
-        </section>
-
-        <!-- 4. Bottom Search Bar with Microphone and Camera icons -->
+        <!-- 3. Bottom Search Bar with Microphone and Camera icons -->
         <div class="stage-bottom-search-bar">
           <button class="btn-av-icon" title="Toggle Microphone">
             <i class="bi bi-mic-fill"></i>
@@ -847,18 +935,23 @@
       </main>
 
       <!-- ----------------------------------------------------
-           RIGHT SIDEBAR (CHAT & COMMUNICATION / col-12 col-lg-4)
-           Slightly wider for optimal message reading proportion
+           RIGHT SIDEBAR (CHAT, QUEUE & PEOPLE / col-12 col-lg-3)
+           Compact sidebar leaving maximum width for video
            ---------------------------------------------------- -->
-      <aside class="col-12 col-lg-4 sidebar-col">
+      <aside class="col-12 col-lg-3 sidebar-col">
 
-        <!-- Top Switcher: Chat (3) vs People (4) -->
+        <!-- Top Switcher: Chat (3) vs Queue (3) vs People (4) -->
         <div class="sidebar-top-tabs">
           <div class="segmented-tab-control">
             <button class="tab-btn active" id="tabChatBtn">
               <i class="bi bi-chat-left-dots"></i>
               <span>Chat</span>
-              <span class="badge-tab-count">3</span>
+              <span class="badge-tab-count" id="chatBadgeCount">3</span>
+            </button>
+            <button class="tab-btn" id="tabQueueBtn">
+              <i class="bi bi-collection-play-fill"></i>
+              <span>Queue</span>
+              <span class="badge-tab-count" id="queueBadgeCount" style="background-color: #f59e0b; color: #1e1b4b;">3</span>
             </button>
             <button class="tab-btn" id="tabPeopleBtn">
               <i class="bi bi-people"></i>
@@ -868,14 +961,14 @@
         </div>
 
         <!-- Invite CTA Button -->
-        <div class="sidebar-invite-row">
+        <div class="sidebar-invite-row" id="sidebarInviteRow">
           <button class="btn-invite-amber">
             <i class="bi bi-person-plus-fill"></i>
             <span>Invite</span>
           </button>
         </div>
 
-        <!-- Chat Messages Stream -->
+        <!-- 1. Chat Messages Stream -->
         <div class="messages-stream-container" id="chatStream">
 
           <!-- Message 1: Yasaru -->
@@ -922,8 +1015,94 @@
 
         </div>
 
-        <!-- People Roster Stream (Toggled) -->
-        <div class="people-stream-container" id="peopleStream">
+        <!-- 2. Playlist Queue Tab Panel (Moved to Right Side) -->
+        <div class="queue-stream-container" id="queueStream" style="display: none;">
+          
+          <!-- Queue Status Bar -->
+          <div class="d-flex align-items-center justify-content-between pb-2 border-bottom">
+            <div class="d-flex align-items-center gap-1">
+              <span class="badge bg-danger rounded-pill px-2 py-1 fw-bold" style="font-size: 10px;">
+                <i class="bi bi-music-note-list me-1"></i> PLAYLIST
+              </span>
+              <span class="fw-bold small text-dark" style="font-size: 11.5px;">Queue (<span id="queueCountDisplay">3</span> Videos)</span>
+            </div>
+            <span class="badge bg-success-subtle text-success border border-success-subtle py-1 px-2" style="font-size: 10px; font-weight: 700;">
+              <i class="bi bi-arrow-repeat me-1"></i> Autoplay ON
+            </span>
+          </div>
+
+          <!-- A. Now Playing Card -->
+          <div class="queue-item-card p-2 rounded-3 border" style="background: #fffbeb; border-color: #fde68a !important;">
+            <div class="d-flex align-items-center gap-2">
+              <div class="position-relative flex-shrink-0">
+                <img class="rounded-2" src="https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=120&q=80" alt="Now Playing Thumbnail" style="width: 58px; height: 38px; object-fit: cover;">
+                <span class="position-absolute top-50 start-50 translate-middle badge bg-danger rounded-circle p-1" style="font-size: 8px;">
+                  <i class="bi bi-play-fill text-white"></i>
+                </span>
+              </div>
+              <div class="flex-grow-1 min-w-0">
+                <span class="badge bg-danger text-white px-1.5 py-0.5 mb-1" style="font-size: 9px; font-weight: 800; letter-spacing: 0.04em;">NOW PLAYING</span>
+                <div class="fw-bold text-dark text-truncate" style="font-size: 12px;">Interstellar — Official Trailer</div>
+                <div class="text-muted small" style="font-size: 10.5px;">02:34 • Added by Alex</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section Label: Up Next -->
+          <div class="d-flex align-items-center justify-content-between px-1 mt-1">
+            <span class="text-muted fw-bold small text-uppercase" style="font-size: 10px; letter-spacing: 0.04em;">Up Next in Queue</span>
+            <span class="text-muted small" style="font-size: 10px;">Drag or delete</span>
+          </div>
+
+          <!-- Up Next Items List -->
+          <div class="d-flex flex-column gap-2" id="queueItemsList">
+            
+            <!-- Queue Item 1 -->
+            <div class="queue-item-card p-2 rounded-3 border bg-white shadow-sm d-flex align-items-center gap-2">
+              <div class="text-muted small px-1 fw-bold" style="font-size: 11px;">1</div>
+              <img class="rounded-2 flex-shrink-0" src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=120&q=80" alt="Hans Zimmer" style="width: 52px; height: 34px; object-fit: cover;">
+              <div class="flex-grow-1 min-w-0">
+                <div class="fw-bold text-dark text-truncate" style="font-size: 11.5px;">Hans Zimmer Live Suite</div>
+                <div class="text-muted small" style="font-size: 10px;">04:12 • Added by Yasaru</div>
+              </div>
+              <button class="btn btn-sm btn-outline-secondary border-0 p-1 text-muted" title="Remove" onclick="this.closest('.queue-item-card').remove(); updateQueueCount();">
+                <i class="bi bi-x-lg" style="font-size: 11px;"></i>
+              </button>
+            </div>
+
+            <!-- Queue Item 2 -->
+            <div class="queue-item-card p-2 rounded-3 border bg-white shadow-sm d-flex align-items-center gap-2">
+              <div class="text-muted small px-1 fw-bold" style="font-size: 11px;">2</div>
+              <img class="rounded-2 flex-shrink-0" src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=120&q=80" alt="Hubble 3D" style="width: 52px; height: 34px; object-fit: cover;">
+              <div class="flex-grow-1 min-w-0">
+                <div class="fw-bold text-dark text-truncate" style="font-size: 11.5px;">Hubble 3D Cosmic Journey</div>
+                <div class="text-muted small" style="font-size: 10px;">05:45 • Added by Ramesh</div>
+              </div>
+              <button class="btn btn-sm btn-outline-secondary border-0 p-1 text-muted" title="Remove" onclick="this.closest('.queue-item-card').remove(); updateQueueCount();">
+                <i class="bi bi-x-lg" style="font-size: 11px;"></i>
+              </button>
+            </div>
+
+          </div>
+
+          <!-- Bottom Add-to-Queue Form -->
+          <div class="queue-add-box mt-auto p-2 bg-white rounded-3 border shadow-sm">
+            <div class="text-muted fw-bold mb-1 d-flex align-items-center justify-content-between" style="font-size: 10.5px;">
+              <span><i class="bi bi-plus-circle-fill text-danger me-1"></i> Add Video to Queue</span>
+              <span class="badge bg-light text-secondary border" style="font-size: 9.5px;">YouTube / Direct</span>
+            </div>
+            <form id="sidebarQueueForm" class="d-flex gap-1" onsubmit="event.preventDefault(); addSidebarQueueItem();">
+              <input type="text" class="form-control form-control-sm" id="sidebarQueueInput" placeholder="Paste YouTube link or title..." style="font-size: 11px; border-radius: 6px;">
+              <button type="submit" class="btn btn-sm btn-danger fw-bold px-2.5" style="font-size: 11px; border-radius: 6px; white-space: nowrap;">
+                + Add
+              </button>
+            </form>
+          </div>
+
+        </div>
+
+        <!-- 3. People (Connected Members Stream) -->
+        <div class="people-stream-container" id="peopleStream" style="display: none;">
           <div class="d-flex align-items-center gap-2">
             <img class="chat-user-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80" alt="Yasaru">
             <div>
@@ -1052,25 +1231,81 @@
       }
     });
 
-    // Tab Switching (Chat vs People)
+    // Tab Switching (Chat vs Queue vs People)
     const tabChatBtn = document.getElementById('tabChatBtn');
+    const tabQueueBtn = document.getElementById('tabQueueBtn');
     const tabPeopleBtn = document.getElementById('tabPeopleBtn');
     const chatStream = document.getElementById('chatStream');
+    const queueStream = document.getElementById('queueStream');
     const peopleStream = document.getElementById('peopleStream');
+    const chatFooter = document.getElementById('chatFooterContainer');
+    const sidebarInviteRow = document.getElementById('sidebarInviteRow');
 
-    tabChatBtn.addEventListener('click', () => {
-      tabChatBtn.classList.add('active');
-      tabPeopleBtn.classList.remove('active');
-      chatStream.style.display = 'flex';
-      peopleStream.style.display = 'none';
-    });
+    function switchSidebarTab(tab) {
+      if (tabChatBtn) tabChatBtn.classList.toggle('active', tab === 'chat');
+      if (tabQueueBtn) tabQueueBtn.classList.toggle('active', tab === 'queue');
+      if (tabPeopleBtn) tabPeopleBtn.classList.toggle('active', tab === 'people');
 
-    tabPeopleBtn.addEventListener('click', () => {
-      tabPeopleBtn.classList.add('active');
-      tabChatBtn.classList.remove('active');
-      chatStream.style.display = 'none';
-      peopleStream.style.display = 'flex';
-    });
+      if (chatStream) chatStream.style.display = (tab === 'chat') ? 'flex' : 'none';
+      if (queueStream) queueStream.style.display = (tab === 'queue') ? 'flex' : 'none';
+      if (peopleStream) peopleStream.style.display = (tab === 'people') ? 'flex' : 'none';
+
+      // Show message input footer only for Chat
+      if (chatFooter) {
+        chatFooter.style.display = (tab === 'chat') ? 'block' : 'none';
+      }
+      // Show invite row for Chat and People
+      if (sidebarInviteRow) {
+        sidebarInviteRow.style.display = (tab === 'queue') ? 'none' : 'flex';
+      }
+    }
+
+    if (tabChatBtn) tabChatBtn.addEventListener('click', () => switchSidebarTab('chat'));
+    if (tabQueueBtn) tabQueueBtn.addEventListener('click', () => switchSidebarTab('queue'));
+    if (tabPeopleBtn) tabPeopleBtn.addEventListener('click', () => switchSidebarTab('people'));
+
+    function updateQueueCount() {
+      const items = document.querySelectorAll('#queueItemsList .queue-item-card');
+      const total = items.length + 1; // plus now playing
+      const badge = document.getElementById('queueBadgeCount');
+      const display = document.getElementById('queueCountDisplay');
+      if (badge) badge.textContent = total;
+      if (display) display.textContent = total;
+    }
+
+    function addSidebarQueueItem() {
+      const input = document.getElementById('sidebarQueueInput');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+
+      const list = document.getElementById('queueItemsList');
+      if (!list) return;
+
+      const items = list.querySelectorAll('.queue-item-card');
+      const nextIndex = items.length + 1;
+
+      const card = document.createElement('div');
+      card.className = 'queue-item-card p-2 rounded-3 border bg-white shadow-sm d-flex align-items-center gap-2';
+      card.innerHTML = `
+        <div class="text-muted small px-1 fw-bold" style="font-size: 11px;">${nextIndex}</div>
+        <img class="rounded-2 flex-shrink-0" src="https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&w=120&q=80" alt="Thumb" style="width: 52px; height: 34px; object-fit: cover;">
+        <div class="flex-grow-1 min-w-0">
+          <div class="fw-bold text-dark text-truncate" style="font-size: 11.5px;">${text.replace(/</g, '&lt;')}</div>
+          <div class="text-muted small" style="font-size: 10px;">Ready • Added by You</div>
+        </div>
+        <button class="btn btn-sm btn-outline-secondary border-0 p-1 text-muted" title="Remove" onclick="this.closest('.queue-item-card').remove(); updateQueueCount();">
+          <i class="bi bi-x-lg" style="font-size: 11px;"></i>
+        </button>
+      `;
+      list.appendChild(card);
+      input.value = '';
+      updateQueueCount();
+
+      if (typeof showToast === 'function') {
+        showToast('Video added to playlist queue!', 'success');
+      }
+    }
 
     // Media source selection buttons
     const sourceBtns = document.querySelectorAll('.btn-source-pill');
@@ -1115,5 +1350,11 @@
       input.focus();
     }
   </script>
+
+  <!-- App Toast Notification Container -->
+  <div class="app-toast-container" id="appToastContainer"></div>
+
+  <!-- Application Logic & Navbar Auth State -->
+  <script src="../js/app.js"></script>
 </body>
 </html>
