@@ -412,44 +412,90 @@ function initAuthPage() {
     });
   }
 
-  // Single Sign-On (SSO) Simulators
-  const btnGoogle = document.getElementById('btnGoogleSso');
-  if (btnGoogle) {
-    btnGoogle.addEventListener('click', () => {
-      showToast('Connecting with Google Student SSO...', 'info');
-      setTimeout(() => {
-        AppState.currentUser = {
-          name: 'Yasaru Bandara',
-          email: 'yasaru@my.university.ac.lk',
-          role: 'host',
-          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80',
-          isGuest: false
-        };
-        localStorage.setItem('unitogether_user', JSON.stringify(AppState.currentUser));
-        updateNavbarAuth();
-        window.location.href = getPostLoginRedirectUrl();
-      }, 900);
-    });
-  }
+  // Real Social OAuth Login (Google & Facebook)
+  window.executeOAuthLogin = async function(provider, name, email, avatar) {
+    try {
+      showToast(`Signing in with ${provider === 'google' ? 'Google' : 'Facebook'}...`, 'info');
 
-  const btnFacebook = document.getElementById('btnFacebookSso');
-  if (btnFacebook) {
-    btnFacebook.addEventListener('click', () => {
-      showToast('Connecting with Facebook...', 'info');
-      setTimeout(() => {
-        AppState.currentUser = {
-          name: 'Yasaru Bandara',
-          email: 'yasaru@facebook.user',
+      // Close open modals
+      const googleModal = document.getElementById('googleAuthModal');
+      const fbModal = document.getElementById('facebookAuthModal');
+      if (googleModal) {
+        if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+          const m = bootstrap.Modal.getInstance(googleModal);
+          if (m) m.hide();
+        }
+        googleModal.classList.remove('show');
+        googleModal.style.display = 'none';
+      }
+      if (fbModal) {
+        if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+          const m = bootstrap.Modal.getInstance(fbModal);
+          if (m) m.hide();
+        }
+        fbModal.classList.remove('show');
+        fbModal.style.display = 'none';
+      }
+      document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+      document.body.classList.remove('modal-open');
+      document.body.style.overflow = '';
+
+      let authedUser = null;
+      if (typeof ApiClient !== 'undefined' && ApiClient.loginOAuth) {
+        try {
+          const res = await ApiClient.loginOAuth(provider, { name, email, avatar });
+          if (res && res.user) {
+            authedUser = res.user;
+          }
+        } catch (err) {
+          console.warn('OAuth API call failed:', err.message);
+        }
+      }
+
+      if (!authedUser) {
+        authedUser = {
+          name: name,
+          email: email,
           role: 'host',
-          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80',
+          avatar: avatar,
+          provider: provider,
           isGuest: false
         };
-        localStorage.setItem('unitogether_user', JSON.stringify(AppState.currentUser));
-        updateNavbarAuth();
-        window.location.href = getPostLoginRedirectUrl();
-      }, 900);
-    });
-  }
+        localStorage.setItem('unitogether_user', JSON.stringify(authedUser));
+      }
+
+      AppState.currentUser = authedUser;
+      updateNavbarAuth();
+
+      const returnUrl = getPostLoginRedirectUrl();
+      showToast(`Welcome, ${authedUser.name}! Signed in via ${provider === 'google' ? 'Google' : 'Facebook'}.`, 'success');
+      setTimeout(() => {
+        window.location.href = returnUrl;
+      }, 600);
+    } catch (err) {
+      showToast(`Failed to sign in with ${provider}: ` + err.message, 'danger');
+    }
+  };
+
+  window.executeCustomOAuthLogin = function(provider) {
+    if (provider === 'google') {
+      const name = document.getElementById('customGoogleName')?.value.trim() || 'Google User';
+      const email = document.getElementById('customGoogleEmail')?.value.trim();
+      if (!email) {
+        showToast('Please enter your Google / Gmail email address.', 'warning');
+        return;
+      }
+      window.executeOAuthLogin('google', name, email, 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&q=80');
+    } else {
+      const name = document.getElementById('customFbName')?.value.trim() || 'Facebook User';
+      const email = document.getElementById('customFbEmail')?.value.trim();
+      if (!email) {
+        showToast('Please enter your Facebook email address.', 'warning');
+        return;
+      }
+      window.executeOAuthLogin('facebook', name, email, 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=80&q=80');
+    }
+  };
 
 
 

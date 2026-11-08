@@ -69,6 +69,21 @@ const ApiClient = (function () {
       return data;
     },
 
+    async loginOAuth(provider, profileData) {
+      const data = await request('/auth/oauth', {
+        method: 'POST',
+        headers: getHeaders(),
+        body: JSON.stringify({ provider, ...profileData })
+      });
+      if (data.token) {
+        localStorage.setItem('unitogether_token', data.token);
+      }
+      if (data.user) {
+        localStorage.setItem('unitogether_user', JSON.stringify(data.user));
+      }
+      return data;
+    },
+
     async getMe() {
       return request('/auth/me', {
         method: 'GET',
