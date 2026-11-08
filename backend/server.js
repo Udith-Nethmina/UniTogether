@@ -64,6 +64,7 @@ if (!process.env.VERCEL) {
         methods: ['GET', 'POST']
       }
     });
+    app.set('io', io);
 
     io.on('connection', (socket) => {
       console.log(`[Socket.io] Client connected: ${socket.id}`);

@@ -1081,7 +1081,7 @@
       </div>
 
       <!-- Fast Stream Link Paste Bar -->
-      <form class="hero-paste-bar-container" onsubmit="event.preventDefault(); window.location.href='pages/room.html';">
+      <form class="hero-paste-bar-container" onsubmit="event.preventDefault(); const v = this.querySelector('input').value.trim(); window.location.href='pages/room.html?room=UNI-8842' + (v ? '&video=' + encodeURIComponent(v) : '');">
         <i class="bi bi-link-45deg paste-link-icon"></i>
         <input type="text" class="paste-link-input" placeholder="Paste YouTube, Vimeo, or video link...">
         <button type="submit" class="btn-play-now">Play Now</button>

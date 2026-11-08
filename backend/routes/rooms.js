@@ -2,10 +2,15 @@ const express = require('express');
 const router = express.Router();
 const db = require('../db/database');
 
-// Helper to generate a room code like "UNI-8842"
-function generateRoomCode() {
-  const num = Math.floor(1000 + Math.random() * 9000);
-  return `UNI-${num}`;
+// Helper to generate a guaranteed unique room code like "UNI-8842"
+async function generateUniqueRoomCode() {
+  for (let i = 0; i < 50; i++) {
+    const num = Math.floor(1000 + Math.random() * 9000);
+    const code = `UNI-${num}`;
+    const exists = await db.get('SELECT id FROM rooms WHERE code = ?', [code]);
+    if (!exists) return code;
+  }
+  return `UNI-${Date.now().toString().slice(-4)}`;
 }
 
 // ----------------------------------------------------------------------------
@@ -42,19 +47,30 @@ router.get('/', async (req, res) => {
 });
 
 // ----------------------------------------------------------------------------
-// POST /api/rooms - Create a new room
+// POST /api/rooms - Create a new room with a unique code
 // ----------------------------------------------------------------------------
 router.post('/', async (req, res) => {
   try {
     const { title, category, host_name, host_email, is_private, passcode, media_url, media_title, media_source } = req.body;
 
-    if (!title || !host_name) {
-      return res.status(400).json({ error: 'Room title and host name are required.' });
+    if (!title || !title.trim()) {
+      return res.status(400).json({ error: 'Room title is required.' });
     }
 
-    const code = generateRoomCode();
-    const defaultMedia = media_url || 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
-    const defaultTitle = media_title || 'Dynamic Programming Final Review';
+    // Determine unique code (if user requested a custom one, check availability)
+    let code = (req.body.code && typeof req.body.code === 'string') ? req.body.code.trim().toUpperCase() : '';
+    if (code) {
+      const existing = await db.get('SELECT id FROM rooms WHERE code = ?', [code]);
+      if (existing) {
+        code = await generateUniqueRoomCode();
+      }
+    } else {
+      code = await generateUniqueRoomCode();
+    }
+
+    const hostName = host_name ? host_name.trim() : 'Yasaru (Host)';
+    const defaultMedia = media_url || 'https://www.youtube.com/watch?v=zSWdZVtXT7E';
+    const defaultTitle = media_title || title.trim();
     const defaultSource = media_source || 'YouTube (HD 1080p)';
 
     await db.execute({
@@ -64,8 +80,8 @@ router.post('/', async (req, res) => {
         code,
         title.trim(),
         category || 'Study Group',
-        host_name.trim(),
-        host_email || 'guest@unitogether.edu',
+        hostName,
+        host_email || 'student@unitogether.edu',
         is_private ? 1 : 0,
         passcode || null,
         defaultMedia,
@@ -75,6 +91,12 @@ router.post('/', async (req, res) => {
     });
 
     const newRoom = await db.get('SELECT * FROM rooms WHERE code = ?', [code]);
+
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('rooms_updated');
+    }
+
     res.status(201).json({
       message: 'Watch room created successfully!',
       room: newRoom
@@ -82,6 +104,90 @@ router.post('/', async (req, res) => {
   } catch (error) {
     console.error('[Rooms API] Create room error:', error);
     res.status(500).json({ error: 'Failed to create watch room.' });
+  }
+});
+
+// ----------------------------------------------------------------------------
+// PUT /api/rooms/:code - Update room details
+// ----------------------------------------------------------------------------
+router.put('/:code', async (req, res) => {
+  try {
+    const code = req.params.code.toUpperCase();
+    const { title, category, media_url, media_title, media_source, is_private, active_members } = req.body;
+
+    const existing = await db.get('SELECT * FROM rooms WHERE code = ?', [code]);
+    if (!existing) {
+      return res.status(404).json({ error: 'Room not found.' });
+    }
+
+    await db.execute({
+      sql: `UPDATE rooms 
+            SET title = COALESCE(?, title),
+                category = COALESCE(?, category),
+                media_url = COALESCE(?, media_url),
+                media_title = COALESCE(?, media_title),
+                media_source = COALESCE(?, media_source),
+                is_private = COALESCE(?, is_private),
+                active_members = COALESCE(?, active_members)
+            WHERE code = ?`,
+      args: [
+        title ? title.trim() : null,
+        category || null,
+        media_url || null,
+        media_title || null,
+        media_source || null,
+        is_private !== undefined ? (is_private ? 1 : 0) : null,
+        active_members !== undefined ? active_members : null,
+        code
+      ]
+    });
+
+    const updated = await db.get('SELECT * FROM rooms WHERE code = ?', [code]);
+
+    const io = req.app.get('io');
+    if (io) {
+      io.to(code).emit('room_details_updated', updated);
+      io.emit('rooms_updated');
+    }
+
+    res.json({
+      message: 'Room details updated successfully!',
+      room: updated
+    });
+  } catch (error) {
+    console.error('[Rooms API] Update room error:', error);
+    res.status(500).json({ error: 'Failed to update watch room details.' });
+  }
+});
+
+// ----------------------------------------------------------------------------
+// DELETE /api/rooms/:code - Remove / delete a room
+// ----------------------------------------------------------------------------
+router.delete('/:code', async (req, res) => {
+  try {
+    const code = req.params.code.toUpperCase();
+    const existing = await db.get('SELECT id, title FROM rooms WHERE code = ?', [code]);
+    if (!existing) {
+      return res.status(404).json({ error: 'Room not found.' });
+    }
+
+    await db.execute('DELETE FROM messages WHERE room_code = ?', [code]);
+    await db.execute('DELETE FROM queue_items WHERE room_code = ?', [code]);
+    await db.execute('DELETE FROM rooms WHERE code = ?', [code]);
+
+    const io = req.app.get('io');
+    if (io) {
+      io.to(code).emit('room_deleted', { code });
+      io.emit('rooms_updated');
+    }
+
+    res.json({
+      message: 'Room deleted successfully!',
+      code
+    });
+  } catch (error) {
+    console.error('[Rooms API] Delete room error:', error);
+    res.status(500).json({ error: 'Failed to delete room.' });
   }
 });
 
@@ -141,6 +247,16 @@ router.post('/:code/sync', async (req, res) => {
     });
 
     const updated = await db.get('SELECT code, current_time, is_playing, media_url, media_title FROM rooms WHERE code = ?', [code]);
+    const io = req.app.get('io');
+    if (io) {
+      io.to(code).emit('peer_sync', {
+        roomCode: code,
+        current_time: updated.current_time,
+        is_playing: updated.is_playing === 1,
+        media_url: updated.media_url,
+        media_title: updated.media_title
+      });
+    }
     res.json({
       message: 'Playback synchronized',
       syncState: updated
@@ -246,6 +362,10 @@ router.post('/:code/messages', async (req, res) => {
     );
 
     const newMsg = await db.get('SELECT * FROM messages WHERE id = ?', [runRes.lastInsertRowid]);
+    const io = req.app.get('io');
+    if (io) {
+      io.to(code).emit('receive_message', newMsg);
+    }
     res.status(201).json({
       message: 'Message sent',
       chatMessage: newMsg

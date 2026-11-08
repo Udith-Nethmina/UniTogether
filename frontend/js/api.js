@@ -99,6 +99,21 @@ const ApiClient = (function () {
       });
     },
 
+    async updateRoom(code, roomData) {
+      return request(`/rooms/${encodeURIComponent(code)}`, {
+        method: 'PUT',
+        headers: getHeaders(),
+        body: JSON.stringify(roomData)
+      });
+    },
+
+    async deleteRoom(code) {
+      return request(`/rooms/${encodeURIComponent(code)}`, {
+        method: 'DELETE',
+        headers: getHeaders()
+      });
+    },
+
     async syncRoom(code, syncData) {
       return request(`/rooms/${encodeURIComponent(code)}/sync`, {
         method: 'POST',
