@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Synchronized Watch Room - UniTogether</title>
+  <link rel="icon" type="image/png" href="../assets/images/Web site mainLogo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Bootstrap 5.3.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons 1.11.3 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- Font Awesome 6.5.1 -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <!-- Plyr 3.7.8 CSS -->
+  <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css">
+  <!-- UniTogether Design System Stylesheet -->
+  <link rel="stylesheet" href="../css/style.css?v=3.0">
+</head>
+<body class="d-flex flex-column vh-100 overflow-hidden bg-body">
+
+  <!-- Top Global Navbar -->
+  <header class="uni-navbar d-flex align-items-center justify-content-between px-3 px-md-4 flex-shrink-0">
+    <div class="d-flex align-items-center gap-2">
+      <a href="../index.html" class="brand-wrapper" title="UniTogether Home">
+        <div class="brand-logo-badge">
+          <img src="../assets/images/Web site mainLogo.png" alt="UniTogether Logo">
+        </div>
+        <div class="brand-title">
+          <span class="uni-txt">Uni</span><span class="together-txt">Together</span>
+        </div>
+      </a>
+      <span class="badge bg-black bg-opacity-25 text-warning fw-bold px-2 py-1 rounded-pill ms-1 ms-sm-2 d-none d-sm-inline-block" id="headerRoomBadge" style="font-size:0.75rem;">
+        <i class="bi bi-broadcast me-1 text-danger"></i><span class="d-none d-md-inline"> ROOM: </span><span id="headerRoomCode">UNI-8842</span>
+      </span>
+    </div>
+
+    <!-- Center Nav Links -->
+    <nav class="d-none d-md-flex align-items-center gap-1">
+      <a href="../index.html" class="nav-link-custom">Home</a>
+      <a href="rooms.html" class="nav-link-custom">Manage Rooms</a>
+      <a href="room.html" class="nav-link-custom active">Watch Room</a>
+      <a href="profile.html" class="nav-link-custom">Profile</a>
+    </nav>
+
+    <!-- Right Controls -->
+    <div class="d-flex align-items-center gap-1 gap-sm-2">
+      <button class="btn-theme-toggle" id="themeToggleBtn" title="Toggle Light/Dark Mode" aria-label="Toggle Theme">
+        <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+      </button>
+      <button class="btn btn-sm btn-outline-light rounded-pill px-2 px-sm-3 py-1 fw-bold shadow-sm" id="navSettingsBtn" data-bs-toggle="modal" data-bs-target="#roomSettingsModal" title="Room Governance & Settings">
+        <i class="bi bi-gear-fill"></i><span class="d-none d-sm-inline ms-1">Settings</span>
+      </button>
+      <button class="btn btn-sm btn-warning text-dark fw-bold rounded-pill px-2 px-sm-3 shadow-sm btn-user text-truncate" id="userBadgeBtn" data-bs-toggle="modal" data-bs-target="#changeNicknameModal" title="Click to change display name" style="max-width: 130px;">
+        STUDENT <i class="bi bi-pencil-fill ms-1" style="font-size:0.65rem;"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Room Main Workspace Area -->
+  <main class="room-body d-flex flex-grow-1 overflow-hidden">
+
+    <!-- Left Stage Column -->
+    <div class="stage-col d-flex flex-column flex-grow-1 overflow-hidden bg-body">
+
+      <!-- Synchronized Video Container (Constrained 52vh Max Clamp on Desktop) -->
+      <div class="video-container position-relative w-100 bg-black flex-shrink-0" id="videoContainer">
+
+        <!-- Video Player Target -->
+        <video id="mainVideo" preload="metadata" playsinline class="w-100 h-100"></video>
+
+        <!-- Live Screenshare WebRTC Stream Target -->
+        <video id="screenshareVideo" autoplay playsinline muted style="display:none; position:absolute; top:0; left:0; width:100%; height:100%; object-fit:contain; z-index:15; background:#0b0f19;"></video>
+
+        <!-- Live Screenshare Broadcast Bar (Only during active screensharing) -->
+        <div class="screenshare-live-bar d-none" id="screenshareLiveBar">
+          <div class="d-flex align-items-center justify-content-between w-100 flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2 overflow-hidden">
+              <span class="live-pill flex-shrink-0"><i class="bi bi-broadcast me-1"></i>LIVE BROADCAST</span>
+              <span class="screenshare-host-name text-truncate text-white fw-bold small" id="screenshareHostName">Host's Screen</span>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+              <button class="btn btn-sm btn-outline-light rounded-pill px-3 py-1 d-none" id="btnScrPlayPause" title="Play/Pause your local file">
+                <i class="bi bi-pause-fill" id="btnScrPlayPauseIcon"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-warning rounded-pill px-3 py-1" id="btnScrAudio" title="Toggle Audio (Screenshare starts muted for browser compliance)">
+                <i class="bi bi-volume-mute-fill" id="btnScrAudioIcon"></i> <span id="btnScrAudioText" class="d-none d-sm-inline small">Unmute</span>
+              </button>
+              <button class="btn btn-sm btn-outline-light rounded-pill px-3 py-1" id="btnScrFullscreen" title="Toggle Fullscreen">
+                <i class="bi bi-arrows-fullscreen"></i>
+              </button>
+              <button class="btn btn-sm btn-danger rounded-pill px-3 py-1 d-none fw-bold shadow-sm" id="btnStopLocalShare">
+                <i class="bi bi-stop-circle-fill me-1"></i> Stop Sharing
+              </button>
+            </div>
+          </div>
+          <!-- Host-only seek control for local-file WebRTC broadcast source (mainVid) -->
+          <div class="d-none align-items-center gap-2 w-100 mt-2" id="scrSeekRow">
+            <span class="text-white small flex-shrink-0" id="scrSeekCurrentTime" style="font-size:0.7rem; min-width:38px;">0:00</span>
+            <input type="range" class="form-range flex-grow-1" id="scrSeekBar" min="0" max="100" step="0.1" value="0" title="Seek your local file (viewers will see the new position)">
+            <span class="text-white-50 small flex-shrink-0" id="scrSeekDuration" style="font-size:0.7rem; min-width:38px;">0:00</span>
+          </div>
+        </div>
+
+        <!-- Armed / Buffering Load Gate Overlay -->
+        <div class="ut-gate-overlay d-none" id="gateOverlay">
+          <div class="ut-spinner"></div>
+          <span class="ut-gate-label ms-2 small text-white-50" id="gateLabel">Synchronizing playback buffers…</span>
+        </div>
+
+        <!-- Top Video Info Bar (Overlay with Auto-Fade) -->
+        <div class="video-top-bar" id="videoTopBar">
+          <span class="yt-badge" id="ytBadge">YOUTUBE</span>
+          <span class="video-title" id="videoTitle">Connecting to room stream...</span>
+        </div>
+
+        <!-- Top Corner Floating Active Speaker Island -->
+        <div class="active-speaker-island" id="activeSpeakerIsland" title="Active Speaker Status">
+          <div class="speaker-wave-box" id="speakerWaveBox">
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+          </div>
+          <span class="active-speaker-name text-truncate" id="activeSpeakerName">Voice Channel Ready</span>
+        </div>
+
+        <!-- Fullscreen Floating Translucent Glass Chat Overlay (Twitch/YouTube Live Style) -->
+        <div class="fullscreen-chat-overlay d-none" id="fullscreenChatOverlay">
+          <div class="fs-chat-header d-flex align-items-center justify-content-between px-3 py-2">
+            <span class="small fw-bold text-white"><i class="bi bi-chat-quote-fill me-1 text-danger"></i>Live Stream Chat</span>
+            <button class="btn btn-sm text-white-50 p-0" onclick="toggleFullscreenChatOverlay()" title="Hide Overlay">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+          <div class="fs-chat-messages" id="fsChatMessages">
+            <div class="fs-chat-item text-white-50 small fst-italic">Chat overlay active. Messages stream here in real time.</div>
+          </div>
+          <div class="fs-chat-input-bar p-2 d-flex align-items-center gap-2">
+            <input type="text" class="form-control form-control-sm fs-chat-input" id="fsChatInput" placeholder="Send chat in fullscreen..." onkeydown="if(event.key==='Enter') sendFullscreenMsg()">
+            <button class="btn btn-sm btn-danger rounded-circle p-0 fs-chat-send" style="width:28px; height:28px; flex-shrink:0;" onclick="sendFullscreenMsg()" title="Send Message">
+              <i class="bi bi-send-fill" style="font-size:0.75rem;"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-light rounded-circle p-0 fs-chat-mic" style="width:28px; height:28px; flex-shrink:0;" onclick="toggleMicrophone()" title="Toggle Microphone">
+              <i class="bi bi-mic-fill" id="fsChatMicIcon"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Restore Mini-Player Floating Action Button -->
+        <button class="mini-restore-btn d-none" id="btnRestoreMiniPlayer" title="Restore video player to main stage">
+          <i class="bi bi-arrows-angle-expand me-1"></i> Expand Stage
+        </button>
+
+        <!-- Emoji Floating Canvas Overlay -->
+        <div id="emojiCanvas"></div>
+
+        <!-- Room Sync Toast Notification -->
+        <div class="sync-toast" id="syncToast"></div>
+
+        <!-- Centered Big Play / Pause Button -->
+        <button class="big-play-btn" id="bigPlayBtn" title="Play / Pause">
+          <i class="bi bi-play-fill" id="bigPlayIcon"></i>
+        </button>
+
+        <!-- Progress Timeline Area -->
+        <div class="progress-area" id="progressArea">
+          <div class="progress-track" id="progressTrack">
+            <div class="progress-fill" id="progressFill" style="width: 0%;">
+              <div class="progress-thumb"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Video Controls Bar -->
+        <div class="controls-bar d-flex align-items-center">
+          <!-- Previous Video in Queue -->
+          <button class="ctrl-btn d-none d-sm-inline-flex" id="btnPrevVideo" title="Previous Video">
+            <i class="bi bi-skip-start-fill"></i>
+          </button>
+
+          <!-- Play / Pause -->
+          <button class="ctrl-btn" id="ppBtn" title="Play/Pause">
+            <i class="bi bi-play-fill" id="ppIcon"></i>
+          </button>
+
+          <!-- Rewind 10s -->
+          <button class="ctrl-btn" id="rewindBtn" title="Rewind 10s">
+            <i class="bi bi-arrow-counterclockwise"></i>
+          </button>
+
+          <!-- Next Video in Queue -->
+          <button class="ctrl-btn d-none d-sm-inline-flex" id="btnNextVideo" title="Next Video in Queue">
+            <i class="bi bi-skip-end-fill"></i>
+          </button>
+
+          <!-- Volume / Mute -->
+          <button class="ctrl-btn" id="muteBtn" title="Mute/Unmute">
+            <i class="bi bi-volume-up-fill" id="volIcon"></i>
+          </button>
+
+          <!-- Microphone Toggle Button (Integrated into Player Controls Bar) -->
+          <button class="ctrl-btn ctrl-mic-btn" id="ctrlMicBtn" title="Toggle Microphone (M)">
+            <i class="bi bi-mic-mute-fill text-danger" id="ctrlMicIcon"></i>
+          </button>
+
+          <!-- Time Display -->
+          <span class="time-txt" id="timeDisplay">0:00 / 0:00</span>
+
+          <!-- Live NTP + 4-Zone PLL Sync Telemetry Pill -->
+          <div class="ut-sync-pill d-inline-flex align-items-center ms-2 cursor-pointer" id="syncPill" data-state="LOCKED" title="NTP + 4-Zone PLL Sync Telemetry. Click to toggle sync." onclick="toggleSyncOptOut(event)">
+            <span class="ut-sync-dot me-1"></span>
+            <i class="bi bi-broadcast text-success me-1" id="syncStatusIcon" style="font-size:0.7rem;"></i>
+            <span class="d-none d-sm-inline fw-bold text-success" style="font-size:0.65rem;" id="syncStatusLabel">LOCKED</span>
+            <span class="ut-divider mx-1 opacity-25 d-none d-md-inline">•</span>
+            <span id="syncDriftText" class="font-monospace d-none d-md-inline" style="font-size:0.68rem; color:#94a3b8;">0ms</span>
+            <span class="ut-divider mx-1 opacity-25 d-none d-lg-inline">•</span>
+            <span id="syncRateText" class="font-monospace d-none d-lg-inline" style="font-size:0.68rem; color:#94a3b8;">1.00x</span>
+            <span class="ut-divider mx-1 opacity-25 d-none d-xl-inline">•</span>
+            <span id="syncRttText" class="font-monospace d-none d-xl-inline" style="font-size:0.68rem; color:#94a3b8;">0ms</span>
+          </div>
+          <button class="d-none" id="btnSyncOptOut" onclick="toggleSyncOptOut()"></button>
+
+          <div class="ctrl-spacer flex-grow-1"></div>
+
+          <!-- Interactive Playback Speed Dropdown -->
+          <div class="dropdown d-inline-block speed-dropdown me-1" id="speedDropdown">
+            <button class="ctrl-pill btn btn-link text-decoration-none p-0 d-flex align-items-center gap-1 dropdown-toggle" id="speedPillBtn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Playback Speed & Fast Forward">
+              <i class="bi bi-speedometer2 me-1" style="font-size:0.65rem;"></i>
+              <span id="speedLabel">1.0x</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-lg rounded-3 py-1 border-0" style="background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(8px); min-width: 140px; z-index: 1050;">
+              <li><h6 class="dropdown-header text-muted py-1" style="font-size:0.68rem; letter-spacing:0.05em;">PLAYBACK SPEED</h6></li>
+              <li><a class="dropdown-item speed-opt text-white" href="#" data-speed="0.5" onclick="changePlaybackSpeed(0.5, event)">0.5x</a></li>
+              <li><a class="dropdown-item speed-opt text-white" href="#" data-speed="0.75" onclick="changePlaybackSpeed(0.75, event)">0.75x</a></li>
+              <li><a class="dropdown-item active speed-opt text-white fw-bold" href="#" data-speed="1.0" onclick="changePlaybackSpeed(1.0, event)"><i class="bi bi-check2 me-2 check-icon"></i>1.0x (Normal)</a></li>
+              <li><a class="dropdown-item speed-opt text-white" href="#" data-speed="1.25" onclick="changePlaybackSpeed(1.25, event)">1.25x (Fast)</a></li>
+              <li><a class="dropdown-item speed-opt text-white" href="#" data-speed="1.5" onclick="changePlaybackSpeed(1.5, event)">1.5x</a></li>
+              <li><a class="dropdown-item speed-opt text-white" href="#" data-speed="1.75" onclick="changePlaybackSpeed(1.75, event)">1.75x</a></li>
+              <li><a class="dropdown-item speed-opt text-white" href="#" data-speed="2.0" onclick="changePlaybackSpeed(2.0, event)">2.0x (Double)</a></li>
+            </ul>
+          </div>
+
+          <!-- Theater Mode Toggle -->
+          <button class="ctrl-btn d-none d-sm-inline-flex" id="theaterBtn" title="Theater Mode (T)">
+            <i class="bi bi-layout-sidebar-reverse" id="theaterIcon"></i>
+          </button>
+
+          <!-- Mini Player Picture-in-Picture -->
+          <button class="ctrl-btn d-none d-sm-inline-flex" id="pipBtn" title="Mini Player (P)">
+            <i class="bi bi-pip" id="pipIcon"></i>
+          </button>
+
+          <!-- Floating Glass Chat Overlay Toggle (Twitch/YouTube Live Style) -->
+          <button class="ctrl-btn d-none d-sm-inline-flex" id="btnToggleFsChat" onclick="toggleFullscreenChatOverlay()" title="Toggle Floating Chat Overlay">
+            <i class="bi bi-chat-quote-fill"></i>
+          </button>
+
+          <!-- Fullscreen Toggle -->
+          <button class="ctrl-btn" id="fsBtn" title="Fullscreen">
+            <i class="bi bi-fullscreen" id="fsIcon"></i>
+          </button>
+        </div>
+
+      </div><!-- /video-container -->
+
+      <!-- Lower Stage Area (Minimal Sources & Tokens) -->
+      <div class="stage-lower flex-grow-1 overflow-y-auto px-3 py-2 bg-body">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+          <!-- Media Source Segmented Bar -->
+          <div class="media-source-pill-bar">
+            <button class="media-src-btn active btn-src" id="srcYt">
+              <i class="bi bi-youtube text-danger"></i> YouTube
+            </button>
+            <button class="media-src-btn btn-src" id="srcScreen">
+              <i class="bi bi-display text-primary"></i> Screenshare
+            </button>
+            <button class="media-src-btn btn-src" id="srcUpload" data-bs-toggle="modal" data-bs-target="#localFileSyncChoiceModal">
+              <i class="bi bi-folder-symlink-fill text-warning"></i> Local File
+            </button>
+            <button class="media-src-btn" data-bs-toggle="modal" data-bs-target="#customStreamModal">
+              <i class="bi bi-broadcast text-info"></i> Direct HLS
+            </button>
+          </div>
+
+          <!-- Crisp Dashboard Status Tokens -->
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="token-badge token-live" id="tokenSyncStatus">
+              <i class="bi bi-broadcast"></i> SYNCED
+            </span>
+            <span class="token-badge token-lock" id="tokenLockStatus">
+              <i class="bi bi-lock-fill"></i> HOST LOCK
+            </span>
+            <span class="token-badge">
+              <i class="bi bi-hd"></i> 1080p
+            </span>
+          </div>
+        </div>
+      </div><!-- /stage-lower -->
+
+      <!-- Sticky Bottom Toolbar (Hardware Mic/Cam, Video URL Input, Three Dots Search & Play Button) -->
+      <div class="stage-bottom border-top px-3 py-2 bg-body d-flex align-items-center gap-2 flex-shrink-0" style="border-color: var(--border-subtle) !important;">
+        <button class="btn btn-sm btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center btn-av" id="btnToggleMic" title="Toggle Microphone" style="width: 36px; height: 36px; flex-shrink: 0;">
+          <i class="bi bi-mic-fill" id="micIcon"></i>
+        </button>
+        
+        <!-- Mode 1: Direct Video URL Paste Bar -->
+        <div class="input-group input-group-sm flex-grow-1" id="defaultUrlBarGroup">
+          <input class="form-control form-control-sm rounded-start-pill px-3 paste-input" type="text" id="pasteInput" placeholder="Paste video URL (YouTube, MP4, HLS)..." style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-main);">
+          <button class="btn btn-danger btn-sm px-3 fw-bold rounded-end-pill" id="btnSubmitUrl" title="Play Stream">
+            <i class="bi bi-play-fill me-1"></i> Play
+          </button>
+        </div>
+
+        <!-- Mode 2: Universal Media Search & Web Scraper Group (Toggled by Three Dots) -->
+        <div class="input-group input-group-sm flex-grow-1 d-none" id="searchScraperBarGroup">
+          <button class="btn btn-outline-danger dropdown-toggle rounded-start-pill px-2 d-flex align-items-center gap-1" type="button" id="searchPlatformBtn" data-bs-toggle="dropdown" aria-expanded="false" style="font-size:0.75rem; font-weight:700;">
+            <span id="selectedPlatformLabel"><i class="bi bi-youtube text-danger me-1"></i>YouTube</span>
+          </button>
+          <ul class="dropdown-menu shadow-lg border-0 py-1" style="background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(10px); z-index: 1060;">
+            <li><a class="dropdown-item text-white small" href="#" onclick="selectSearchPlatform('youtube', '🔴 YouTube', event)"><i class="bi bi-youtube text-danger me-2"></i>YouTube Search</a></li>
+            <li><a class="dropdown-item text-white small" href="#" onclick="selectSearchPlatform('facebook', '🔵 Facebook', event)"><i class="bi bi-facebook text-primary me-2"></i>Facebook Watch</a></li>
+            <li><a class="dropdown-item text-white small" href="#" onclick="selectSearchPlatform('twitch', '🟣 Twitch', event)"><i class="bi bi-twitch text-info me-2"></i>Twitch Streams</a></li>
+            <li><a class="dropdown-item text-white small" href="#" onclick="selectSearchPlatform('vimeo', '🟠 Vimeo', event)"><i class="bi bi-play-btn-fill text-warning me-2"></i>Vimeo Videos</a></li>
+            <li><hr class="dropdown-divider border-secondary my-1"></li>
+            <li><a class="dropdown-item text-warning small fw-bold" href="#" onclick="selectSearchPlatform('custom', '🌐 Custom Website', event)"><i class="bi bi-globe me-2"></i>Custom Website Scraper</a></li>
+          </ul>
+          <input class="form-control form-control-sm px-3 paste-input" type="text" id="searchScraperQueryInput" placeholder="Search keywords or video title..." style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-main);" onkeydown="if(event.key==='Enter') executeUniversalSearch()">
+          <input class="form-control form-control-sm px-2 d-none" type="text" id="scrapeDomainInput" placeholder="Target domain / website URL..." style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-main); max-width: 200px;" onkeydown="if(event.key==='Enter') executeUniversalSearch()">
+          <button class="btn btn-warning btn-sm px-3 fw-bold rounded-end-pill" id="btnRunSearchScraper" onclick="executeUniversalSearch()" title="Search & Extract Video Streams">
+            <i class="bi bi-search me-1"></i> Discover
+          </button>
+        </div>
+
+        <!-- Three Dots Button to Toggle Search & Web Scraper Engine -->
+        <button class="btn btn-sm btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center" id="btnToggleSearchEngine" onclick="toggleSearchScraperBar()" title="Toggle Media Search & Web Scraper Engine" style="width: 36px; height: 36px; flex-shrink: 0;">
+          <i class="bi bi-three-dots"></i>
+        </button>
+      </div>
+
+    </div><!-- /stage-col -->
+
+    <!-- Draggable Layout Splitter / Resizer -->
+    <div class="layout-resizer" id="layoutResizer" title="Drag to resize video player and sidebar (Double-click to reset)">
+      <div class="resizer-handle"></div>
+    </div>
+
+    <!-- Right Sidebar Column (Chat, Media Queue, People) -->
+    <aside class="sidebar-col d-flex flex-column bg-body border-start flex-shrink-0" id="sidebarCol" style="width: 310px; border-color: var(--border-subtle) !important;">
+
+      <!-- 3-Tab Segmented Strip -->
+      <div class="sb-tabs d-flex border-bottom bg-body-tertiary flex-shrink-0 w-100 overflow-hidden" style="border-color: var(--border-subtle) !important;">
+        <button class="sb-tab btn btn-link text-decoration-none flex-grow-1 active d-flex align-items-center justify-content-center" id="tabChatBtn" onclick="switchTab('chat')" title="Room Discussion (Chat)">
+          <i class="bi bi-chat-dots-fill tab-icon"></i>
+          <span class="tab-label text-truncate">Chat</span>
+          <span class="badge bg-danger rounded-pill tab-cnt ms-1" id="chatBadgeCount">0</span>
+        </button>
+        <button class="sb-tab btn btn-link text-decoration-none flex-grow-1 d-flex align-items-center justify-content-center" id="tabQueueBtn" onclick="switchTab('queue')" title="Media Queue & Playlist">
+          <i class="bi bi-collection-play-fill tab-icon"></i>
+          <span class="tab-label text-truncate">Queue</span>
+          <span class="badge bg-secondary rounded-pill tab-cnt ms-1" id="queueBadgeCount">0</span>
+        </button>
+        <button class="sb-tab btn btn-link text-decoration-none flex-grow-1 d-flex align-items-center justify-content-center" id="tabPeopleBtn" onclick="switchTab('people')" title="Room Participants">
+          <i class="bi bi-people-fill tab-icon"></i>
+          <span class="tab-label text-truncate">People</span>
+          <span class="badge bg-secondary rounded-pill tab-cnt grey ms-1" id="peopleBadgeCount">1</span>
+        </button>
+      </div>
+
+      <!-- Quick Room Invite Row -->
+      <div class="invite-row p-2 border-bottom d-flex justify-content-center flex-shrink-0" style="border-color: var(--border-subtle) !important;">
+        <button class="btn btn-sm btn-warning text-dark fw-bold rounded-pill px-4 shadow-sm btn-invite">
+          <i class="bi bi-person-plus-fill me-1"></i> Invite Classmates
+        </button>
+      </div>
+
+      <!-- Tab View 1: Chat Feed -->
+      <div class="chat-feed flex-grow-1 overflow-y-auto p-3 d-flex flex-column gap-3" id="chatFeed">
+        <!-- Live chat messages dynamically rendered from encrypted database/socket history -->
+      </div><!-- /chat-feed -->
+
+      <!-- Tab View 2: Media Queue Pane (Dedicated Tab) -->
+      <div class="queue-feed flex-grow-1 overflow-y-auto p-3 d-none flex-column gap-2" id="queueFeed">
+        <!-- Rendered dynamically by room-sync.js renderQueueTab -->
+      </div><!-- /queueFeed -->
+
+      <!-- Tab View 3: People Feed View -->
+      <div class="people-feed flex-grow-1 overflow-y-auto p-2 d-none flex-column gap-2" id="peopleFeed">
+        <!-- Top Toolbar for People Tab -->
+        <div class="people-header p-2 rounded-3 mb-1 d-flex align-items-center justify-content-between" style="background: rgba(255,255,255,0.04); border: 1px solid var(--border-subtle);">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-danger rounded-pill fw-bold" id="peopleOnlineBadge">1 ONLINE</span>
+            <span class="text-muted small" style="font-size:0.75rem;">Participants</span>
+          </div>
+        </div>
+
+        <!-- Active Screenshare Notification Banner -->
+        <div id="screenshareAlertBanner" class="d-none alert alert-warning py-1 px-2 rounded-3 mb-1 small d-flex align-items-center justify-content-between border-0 shadow-sm" style="background: rgba(255, 200, 59, 0.15); color: var(--brand-gold);">
+          <div class="d-flex align-items-center gap-1 text-truncate">
+            <i class="bi bi-display-fill me-1"></i>
+            <span class="text-truncate"><strong id="screenshareSharerName">Host</strong> is sharing screen</span>
+          </div>
+          <button class="btn btn-xs btn-warning rounded-pill px-2 py-0 fw-bold ms-1" onclick="showScreenShareInPlayer()" style="font-size:0.65rem;">Watch</button>
+        </div>
+
+        <!-- Dynamic Participants Container -->
+        <div class="people-list-container d-flex flex-column gap-2" id="peopleListContainer">
+          <!-- Populated by renderMembersList -->
+        </div>
+      </div><!-- /peopleFeed -->
+
+      <!-- Emoji Reactions Row -->
+      <div class="emoji-row p-2 border-top d-flex justify-content-around flex-shrink-0" id="emojiRow" style="border-color: var(--border-subtle) !important;">
+        <button class="emoji-btn" onclick="spawnEmoji('❤️')">❤️</button>
+        <button class="emoji-btn" onclick="spawnEmoji('😂')">😂</button>
+        <button class="emoji-btn" onclick="spawnEmoji('😮')">😮</button>
+        <button class="emoji-btn" onclick="spawnEmoji('👏')">👏</button>
+        <button class="emoji-btn" onclick="spawnEmoji('🔥')">🔥</button>
+      </div>
+
+      <!-- Chat Input Bar -->
+      <div class="chat-input-bar p-2 border-top d-flex align-items-center gap-2 flex-shrink-0" id="chatInputBar" style="border-color: var(--border-subtle) !important;">
+        <button class="btn btn-sm btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center p-0 flex-shrink-0" id="btnChatAttach" onclick="document.getElementById('chatFileInput').click()" title="Attach Document, PDF, Notes or Image" style="width: 32px; height: 32px;">
+          <i class="bi bi-paperclip"></i>
+        </button>
+        <input type="file" id="chatFileInput" class="d-none" onchange="handleChatFileUpload(this)">
+        <input class="form-control form-control-sm rounded-pill px-3 chat-txt" id="chatInput" type="text" placeholder="Send encrypted message..." onkeydown="if(event.key==='Enter') sendMsg()" style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-main);">
+        <button class="btn btn-sm btn-danger rounded-circle d-flex align-items-center justify-content-center p-0 flex-shrink-0 btn-send" style="width: 32px; height: 32px;" onclick="sendMsg()">
+          <i class="bi bi-send-fill" style="font-size: 0.75rem;"></i>
+        </button>
+      </div>
+
+      <!-- Queue Add URL Input Bar (Visible when Queue tab is selected) -->
+      <div class="p-2 border-top d-none align-items-center gap-2 flex-shrink-0" id="queueInputBar" style="border-color: var(--border-subtle) !important;">
+        <input class="form-control form-control-sm rounded-pill px-3" id="quickQueueUrlInput" type="url" placeholder="Paste YouTube/video URL..." style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-main);">
+        <button class="btn btn-sm btn-danger rounded-pill px-3 fw-bold flex-shrink-0" id="btnQuickAddQueue">
+          <i class="bi bi-plus-lg me-1"></i> Add
+        </button>
+      </div>
+
+    </aside><!-- /sidebar-col -->
+
+  </main><!-- /room-body -->
+
+  <!-- Modal: Room Settings & Governance -->
+  <div class="modal fade" id="roomSettingsModal" tabindex="-1" aria-labelledby="roomSettingsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden" style="background: var(--bg-card);">
+        <div class="modal-header border-bottom px-4 py-3" style="border-color: var(--border-subtle) !important;">
+          <h5 class="modal-title fw-bold text-main" id="roomSettingsModalLabel">
+            <i class="bi bi-gear-fill text-danger me-2"></i> Room Settings & Governance
+          </h5>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div id="roomSettingsGuestAlert" class="alert alert-info py-2 px-3 rounded-3 small d-none mb-3">
+            <i class="bi bi-info-circle-fill me-2"></i><strong>View Only:</strong> Only the room host can modify room settings and governance.
+          </div>
+          <form id="roomSettingsForm">
+            <fieldset id="roomSettingsFieldset">
+            <div class="mb-3">
+              <label class="form-label small fw-bold text-main">Room Visibility</label>
+              <select class="form-select rounded-3" id="settingVisibility" style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-main);">
+                <option value="public" selected>Public (Visible in Hub)</option>
+                <option value="unlisted">Unlisted (Direct Link Only)</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold text-main">Passcode PIN (Leave blank for open access)</label>
+              <input type="text" class="form-control rounded-3" id="settingPasscode" placeholder="e.g. 2026" style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-main);">
+            </div>
+
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" id="settingHostSyncLock">
+              <label class="form-check-label fw-bold text-main small" for="settingHostSyncLock">Host Sync Lock</label>
+              <small class="text-muted d-block" style="font-size:0.75rem;">Only the room host can pause, play, or seek video playback.</small>
+            </div>
+
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" id="settingSmoothCatchUp" checked>
+              <label class="form-check-label fw-bold text-main small" for="settingSmoothCatchUp">Smooth Speed Catch-Up</label>
+              <small class="text-muted d-block" style="font-size:0.75rem;">Uses subtle fast-forward (1.08x - 1.25x) instead of jarring seeks when drifting.</small>
+            </div>
+
+            <!-- Hardware A/V Sync Offset Calibration Slider (FEAT-53 / DEF-16) -->
+            <div class="mb-3 p-3 rounded-3" style="background: var(--bg-input); border: 1px solid var(--border-subtle);">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label class="form-label small fw-bold text-main mb-0" for="settingSyncOffset">
+                  <i class="bi bi-sliders text-warning me-1"></i>Hardware Audio/Video Sync Offset
+                </label>
+                <span class="badge bg-dark border border-secondary text-warning" id="syncOffsetDisplay">0ms</span>
+              </div>
+              <small class="text-muted d-block mb-2" style="font-size:0.75rem;">Compensate for Bluetooth headphone or hardware decoding delay (-2000ms to +2000ms).</small>
+              <div class="d-flex align-items-center gap-2">
+                <input type="range" class="form-range flex-grow-1" id="settingSyncOffset" min="-2000" max="2000" step="25" value="0" oninput="updateSyncOffsetValue(this.value)">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0" style="font-size:0.75rem;" onclick="resetSyncOffset()">Reset</button>
+              </div>
+            </div>
+
+            <!-- Vote-to-Skip for Guests & Non-Hosts -->
+            <div class="mb-3 p-3 rounded-3" style="background: var(--bg-input); border: 1px solid var(--border-subtle);">
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" id="settingVoteSkipEnabled" checked>
+                <label class="form-check-label fw-bold text-main small" for="settingVoteSkipEnabled">Enable Vote-to-Skip for Classmates</label>
+              </div>
+              <small class="text-muted d-block mb-2" style="font-size:0.75rem;">Allows guests and students to democratically initiate a vote to skip the current video.</small>
+              <div class="d-flex align-items-center gap-2">
+                <label class="form-label small fw-bold text-main mb-0 flex-shrink-0" style="font-size:0.75rem;">Majority Threshold:</label>
+                <select class="form-select form-select-sm rounded-pill" id="settingVoteSkipThreshold" style="background: var(--bg-card); border-color: var(--border-subtle); color: var(--text-main); max-width: 170px;">
+                  <option value="50" selected>50% (Simple Majority)</option>
+                  <option value="60">60% (Supermajority)</option>
+                  <option value="75">75% (Three-Quarters)</option>
+                  <option value="100">100% (Unanimous)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Dynamic Authoritative Scheduled Pause -->
+            <div class="mb-3 p-3 rounded-3" style="background: var(--bg-input); border: 1px solid var(--border-subtle);">
+              <label class="form-label small fw-bold text-main d-flex justify-content-between align-items-center mb-1">
+                <span><i class="bi bi-stopwatch text-warning me-1"></i>Scheduled Dynamic Pause</span>
+                <span class="badge bg-warning text-dark rounded-pill" id="currentDynamicPauseBadge">None</span>
+              </label>
+              <div class="input-group input-group-sm mt-1">
+                <input type="text" class="form-control" id="settingDynamicPauseInput" placeholder="Timestamp (e.g. 5:30 or 330s)..." style="background: var(--bg-card); border-color: var(--border-subtle); color: var(--text-main);">
+                <button type="button" class="btn btn-warning fw-bold px-3" onclick="scheduleDynamicPauseFromModal()">
+                  <i class="bi bi-check-lg me-1"></i> Set Target
+                </button>
+              </div>
+              <small class="text-muted d-block mt-1" style="font-size:0.7rem;">Room video plays until target timestamp and automatically pauses for all participants.</small>
+            </div>
+
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input" type="checkbox" id="settingAllowGuests" checked>
+              <label class="form-check-label fw-bold text-main small" for="settingAllowGuests">Allow Guests to Enter</label>
+              <small class="text-muted d-block" style="font-size:0.75rem;">Temporary guest accounts are permitted in this room.</small>
+            </div>
+
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input" type="checkbox" id="settingAllowGuestChat" checked>
+              <label class="form-check-label fw-bold text-main small" for="settingAllowGuestChat">Allow Guest Chat</label>
+              <small class="text-muted d-block" style="font-size:0.75rem;">Guests can type in the room chat feed.</small>
+            </div>
+
+            <div class="form-check form-switch mb-4">
+              <input class="form-check-input" type="checkbox" id="settingAllowGuestControl">
+              <label class="form-check-label fw-bold text-main small" for="settingAllowGuestControl">Allow Guest Controls</label>
+              <small class="text-muted d-block" style="font-size:0.75rem;">Guests can play, pause, seek, and add to playlist queue.</small>
+            </div>
+            </fieldset>
+
+            <div class="d-flex justify-content-end gap-2 pt-3 border-top" style="border-color: var(--border-subtle) !important;">
+              <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+              <button type="button" class="btn btn-danger px-4 rounded-pill fw-bold" id="btnSaveRoomSettings">
+                Save Settings
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Universal Media Discovery & Web Scraper Hub -->
+  <div class="modal fade" id="mediaDiscoveryHubModal" tabindex="-1" aria-labelledby="mediaDiscoveryHubLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden" style="background: var(--bg-card); backdrop-filter: blur(16px); border: 1px solid var(--border-subtle) !important;">
+        <div class="modal-header border-bottom px-4 py-3 d-flex align-items-center justify-content-between" style="border-color: var(--border-subtle) !important;">
+          <div class="d-flex align-items-center gap-2">
+            <div class="rounded-circle p-2 bg-danger bg-opacity-10 text-danger">
+              <i class="bi bi-compass-fill fs-5"></i>
+            </div>
+            <div>
+              <h5 class="modal-title fw-bold text-main mb-0" id="mediaDiscoveryHubLabel">
+                Universal Media Discovery & Web Scraper
+              </h5>
+              <small class="text-muted" id="discoverySubtitle">Search YouTube, Facebook, Twitch, Vimeo & Web Streams</small>
+            </div>
+          </div>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <!-- Active Search / Scraper Toolbar -->
+          <div class="d-flex flex-column flex-sm-row gap-2 mb-3">
+            <div class="input-group input-group-sm flex-grow-1">
+              <span class="input-group-text bg-dark border-secondary text-warning" id="discoveryPlatformBadge">
+                <i class="bi bi-youtube me-1 text-danger"></i> YouTube
+              </span>
+              <input type="text" class="form-control bg-dark text-white border-secondary" id="modalDiscoveryQueryInput" placeholder="Search keywords, title, or target website..." onkeydown="if(event.key==='Enter') executeModalSearch()">
+              <button class="btn btn-warning fw-bold px-3" onclick="executeModalSearch()">
+                <i class="bi bi-search me-1"></i> Search
+              </button>
+            </div>
+          </div>
+
+          <!-- Status / Results Summary Banner -->
+          <div class="d-flex align-items-center justify-content-between pb-2 mb-3 border-bottom" style="border-color: var(--border-subtle) !important;">
+            <span class="text-white-50 small" id="discoveryStatusText">Ready to discover media. Enter a search query above.</span>
+            <span class="badge bg-secondary rounded-pill" id="discoveryResultsCount">0 results</span>
+          </div>
+
+          <!-- Results Grid Container -->
+          <div class="discovery-results-grid" id="discoveryResultsContainer">
+            <!-- Scraped / Searched Cards rendered here dynamically -->
+          </div>
+        </div>
+        <div class="modal-footer border-top px-4 py-2 d-flex justify-content-between" style="border-color: var(--border-subtle) !important;">
+          <small class="text-muted"><i class="bi bi-shield-check me-1 text-success"></i>Direct client-side stream scraping with server proxy fallback</small>
+          <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Custom Stream (HLS / m3u8 / Direct) -->
+  <div class="modal fade" id="customStreamModal" tabindex="-1" aria-labelledby="customStreamModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden" style="background: var(--bg-card);">
+        <div class="modal-header border-bottom px-4 py-3" style="border-color: var(--border-subtle) !important;">
+          <h5 class="modal-title fw-bold text-main" id="customStreamModalLabel">
+            <i class="bi bi-broadcast text-danger me-2"></i> Add Custom Video Stream
+          </h5>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form id="customStreamForm">
+            <div class="mb-3">
+              <label for="customStreamTitle" class="form-label small fw-bold text-main">Stream Title</label>
+              <input type="text" class="form-control rounded-3" id="customStreamTitle" placeholder="e.g. Live Campus Lecture Stream" required style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-main);">
+            </div>
+            <div class="mb-3">
+              <label for="customStreamUrl" class="form-label small fw-bold text-main">Stream URL (HLS .m3u8, MP4, WebM)</label>
+              <input type="url" class="form-control rounded-3" id="customStreamUrl" placeholder="https://example.com/live/stream.m3u8" required style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-main);">
+              <small class="text-muted d-block mt-1" style="font-size:0.75rem;">Supports Apple HLS (.m3u8), direct MP4, or WebM media links.</small>
+            </div>
+            <div class="d-flex justify-content-end gap-2 pt-3 border-top" style="border-color: var(--border-subtle) !important;">
+              <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-danger px-4 rounded-pill fw-bold">
+                Broadcast Stream <i class="bi bi-play-circle-fill ms-1"></i>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add to Playlist Queue -->
+  <div class="modal fade" id="addQueueModal" tabindex="-1" aria-labelledby="addQueueModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden" style="background: var(--bg-card);">
+        <div class="modal-header border-bottom px-4 py-3" style="border-color: var(--border-subtle) !important;">
+          <h5 class="modal-title fw-bold text-main" id="addQueueModalLabel">
+            <i class="bi bi-collection-play-fill text-danger me-2"></i> Add Video to Playlist Queue
+          </h5>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form id="addQueueForm">
+            <div class="mb-3">
+              <label for="queueVideoTitle" class="form-label small fw-bold text-main">Video Title</label>
+              <input type="text" class="form-control rounded-3" id="queueVideoTitle" placeholder="e.g. Dynamic Programming Algorithms" required style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-main);">
+            </div>
+            <div class="mb-3">
+              <label for="queueVideoUrl" class="form-label small fw-bold text-main">Video URL (YouTube or Direct Video)</label>
+              <input type="url" class="form-control rounded-3" id="queueVideoUrl" placeholder="https://www.youtube.com/watch?v=..." required style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-main);">
+            </div>
+            <div class="d-flex justify-content-end gap-2 pt-3 border-top" style="border-color: var(--border-subtle) !important;">
+              <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-danger px-4 rounded-pill fw-bold">
+                Add to Queue <i class="bi bi-plus-circle-fill ms-1"></i>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Passcode PIN Required -->
+  <div class="modal fade" id="passcodeModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="passcodeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden" style="background: var(--bg-card);">
+        <div class="modal-header border-bottom px-4 py-3" style="border-color: var(--border-subtle) !important;">
+          <h5 class="modal-title fw-bold text-main" id="passcodeModalLabel">
+            <i class="bi bi-lock-fill text-danger me-2"></i> Passcode Protected Room
+          </h5>
+        </div>
+        <div class="modal-body p-4">
+          <p class="small text-muted mb-3">
+            This watch room is locked by the host. Please enter the security PIN code to join the session.
+          </p>
+          <form id="passcodeEntryForm">
+            <div class="mb-3">
+              <label for="roomPinInput" class="form-label small fw-bold text-main">Security PIN</label>
+              <input type="password" class="form-control rounded-3" id="roomPinInput" placeholder="Enter PIN code" required autofocus style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-main);">
+            </div>
+            <div class="d-flex justify-content-end gap-2 pt-3 border-top" style="border-color: var(--border-subtle) !important;">
+              <a href="rooms.html" class="btn btn-outline-secondary rounded-pill px-3">Leave</a>
+              <button type="submit" class="btn btn-danger px-4 rounded-pill fw-bold">
+                Unlock & Join <i class="bi bi-unlock-fill ms-1"></i>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Local File Synchronization & Streaming Dual-Mode Hub -->
+  <div class="modal fade" id="localFileSyncChoiceModal" tabindex="-1" aria-labelledby="localFileSyncChoiceModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden" style="background: var(--bg-card);">
+        <div class="modal-header border-bottom px-4 py-3" style="border-color: var(--border-subtle) !important;">
+          <h5 class="modal-title fw-bold text-main" id="localFileSyncChoiceModalLabel">
+            <i class="bi bi-folder-symlink-fill text-warning me-2"></i> Local Video Playback & Streaming Options
+          </h5>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <p class="small text-muted mb-4">Choose how you want to share and synchronize your local video file with the watch room:</p>
+          
+          <div class="row g-3 mb-4">
+            <!-- Option 1: Timestamp Sync (Everyone has the file) -->
+            <div class="col-md-6">
+              <div class="p-3 rounded-4 h-100 d-flex flex-column justify-content-between" style="background: var(--bg-input); border: 2px solid var(--border-subtle);">
+                <div>
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    <div class="rounded-circle p-2 bg-success bg-opacity-25 text-success">
+                      <i class="bi bi-hdd-network-fill fs-5"></i>
+                    </div>
+                    <div>
+                      <h6 class="fw-bold text-main mb-0">Synchronized Local Copy</h6>
+                      <span class="badge bg-success bg-opacity-10 text-success small" style="font-size:0.65rem;">ZERO BANDWIDTH</span>
+                    </div>
+                  </div>
+                  <p class="small text-muted mb-2">
+                    Select this if <strong>everyone in the room already has a copy of the video file</strong> (e.g. downloaded lecture or shared movie).
+                  </p>
+                  <ul class="small text-muted ps-3 mb-3" style="font-size:0.75rem;">
+                    <li>Zero server upload & zero network lag</li>
+                    <li>Full native resolution (4K / 1080p)</li>
+                    <li>Host syncs Play, Pause, and Seek timestamps</li>
+                  </ul>
+                </div>
+                <button type="button" class="btn btn-outline-success rounded-pill fw-bold w-100" onclick="triggerLocalFileSyncMode('sync')">
+                  <i class="bi bi-link-45deg me-1"></i> Link My Copy (Sync Mode)
+                </button>
+              </div>
+            </div>
+
+            <!-- Option 2: WebRTC P2P Live Stream (Host broadcasts video & audio) -->
+            <div class="col-md-6">
+              <div class="p-3 rounded-4 h-100 d-flex flex-column justify-content-between" style="background: var(--bg-input); border: 2px solid var(--border-subtle);">
+                <div>
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    <div class="rounded-circle p-2 bg-danger bg-opacity-25 text-danger">
+                      <i class="bi bi-broadcast fs-5"></i>
+                    </div>
+                    <div>
+                      <h6 class="fw-bold text-main mb-0">WebRTC P2P Live Stream</h6>
+                      <span class="badge bg-danger bg-opacity-10 text-danger small" style="font-size:0.65rem;">HOST BROADCAST</span>
+                    </div>
+                  </div>
+                  <p class="small text-muted mb-2">
+                    Select this if <strong>only YOU have the video file</strong>. Your browser captures video & audio and streams it live to classmates.
+                  </p>
+                  <ul class="small text-muted ps-3 mb-3" style="font-size:0.75rem;">
+                    <li>Peers do NOT need the video file</li>
+                    <li>Synchronized video + system audio</li>
+                    <li>Direct peer-to-peer WebRTC mesh stream</li>
+                  </ul>
+                </div>
+                <button type="button" class="btn btn-danger rounded-pill fw-bold w-100" onclick="triggerLocalFileSyncMode('stream')">
+                  <i class="bi bi-camera-reels-fill me-1"></i> Stream to Room (WebRTC)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hidden File Pickers -->
+          <input type="file" id="localVideoFileInputSync" accept="video/mp4,video/webm,video/ogg,video/quicktime,video/mkv" class="d-none" onchange="handleLocalFilePicked(this, 'sync')">
+          <input type="file" id="localVideoFileInput" accept="video/mp4,video/webm,video/ogg,video/quicktime,video/mkv" class="d-none">
+
+          <!-- Selected File Confirmation Card -->
+          <div id="localFileSelectedInfo" class="d-none p-3 rounded-3" style="background: rgba(255, 200, 59, 0.1); border: 1px solid var(--brand-gold);">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+              <div class="text-truncate" style="max-width: 320px;">
+                <span class="fw-bold text-main small d-block text-truncate" id="localFileNameText">video.mp4</span>
+                <span class="text-muted small" id="localFileSizeText" style="font-size: 0.72rem;">0 MB</span>
+              </div>
+              <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-sm btn-danger rounded-pill fw-bold px-3" id="btnStartLocalP2PStream" data-bs-dismiss="modal">
+                  <i class="bi bi-play-fill me-1"></i> Confirm & Launch
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Guest Local File Sync Prompt (When Host starts local-sync) -->
+  <div class="modal fade" id="localFileSyncModal" tabindex="-1" aria-labelledby="localFileSyncModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content modal-content-custom" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 1rem;">
+        <div class="modal-header border-bottom px-4 py-3" style="border-color: var(--border-subtle) !important;">
+          <h5 class="modal-title fw-bold text-main" id="localFileSyncModalLabel">
+            <i class="bi bi-folder-symlink-fill text-warning me-2"></i> Local Video File Sync
+          </h5>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <p class="small text-muted mb-3">
+            The host loaded local file: <strong class="text-danger" id="targetLocalFileName">Video</strong>.
+            Select your matching local file copy to join synchronized playback with 0% server lag!
+          </p>
+          <div class="mb-3">
+            <input type="file" id="guestPromptLocalFileInput" class="form-control" accept="video/mp4,video/webm,video/ogg,video/quicktime,video/mkv,video/*">
+          </div>
+          <div class="d-flex justify-content-end gap-2 pt-2 border-top" style="border-color: var(--border-subtle) !important;">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-danger rounded-pill fw-bold px-4" id="confirmLocalFileBtn">
+              Load & Sync Video
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtitles Hub Modal -->
+  <div class="modal fade" id="roomSubtitlesModal" tabindex="-1" aria-labelledby="roomSubtitlesModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content text-white" style="background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.1); border-radius: 1rem;">
+        <div class="modal-header border-secondary border-opacity-25">
+          <h5 class="modal-title d-flex align-items-center gap-2" id="roomSubtitlesModalLabel">
+            <i class="bi bi-badge-cc text-primary"></i> Subtitles & Captions Hub
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label text-muted small fw-bold">Active Subtitle Track</label>
+            <select class="form-select bg-dark text-white border-secondary border-opacity-50" id="subtitleTrackSelect">
+              <option value="none">Off (No Subtitles)</option>
+              <option value="en">English (Generated / Uploaded)</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label text-muted small fw-bold">Upload Custom Track (.vtt, .srt)</label>
+            <input type="file" class="form-control bg-dark text-white border-secondary border-opacity-50" id="uploadSubtitleInput" accept=".vtt,.srt">
+          </div>
+        </div>
+        <div class="modal-footer border-secondary border-opacity-25">
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnApplySubtitles" data-bs-dismiss="modal">Apply Track</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Change Display Name / Nickname -->
+  <div class="modal fade" id="changeNicknameModal" tabindex="-1" aria-labelledby="changeNicknameModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden" style="background: var(--bg-card);">
+        <div class="modal-header border-bottom py-2 px-3" style="border-color: var(--border-subtle) !important;">
+          <h6 class="modal-title fw-bold text-main m-0" id="changeNicknameModalLabel">
+            <i class="bi bi-person-fill-gear text-danger me-2"></i>Change Display Name
+          </h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-3">
+          <label for="changeNicknameInput" class="form-label small fw-bold text-muted mb-1">Your Nickname</label>
+          <input type="text" class="form-control form-control-sm rounded-pill px-3" id="changeNicknameInput" maxlength="32" placeholder="e.g. Alex, Guest_Study" required style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-main);">
+          <small class="text-muted d-block mt-1" style="font-size:0.7rem;">This name will be visible to everyone in the room and chat.</small>
+        </div>
+        <div class="modal-footer border-top py-2 px-3 d-flex justify-content-end gap-2" style="border-color: var(--border-subtle) !important;">
+          <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-sm btn-danger rounded-pill px-3 fw-bold" id="btnSaveNickname" data-bs-dismiss="modal">
+            Save Name
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global App Toast Notification Container -->
+  <div class="app-toast-container" id="appToastContainer"></div>
+
+  <!-- Bootstrap 5.3.3 Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Socket.io Real-Time Signaling -->
+  <script src="/socket.io/socket.io.js"></script>
+  <!-- HLS.js for Live .m3u8 Streams -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.8/dist/hls.min.js"></script>
+  <!-- Plyr 3.7.8 Polyfilled for Universal Media (YouTube, MP4, HLS, Blob) -->
+  <script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script>
+  <!-- PeerJS for WebRTC Mesh & Screen Sharing -->
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <!-- UniTogether High-Precision Room Sync Engine -->
+  <script src="../js/room-sync.js?v=3.0"></script>
+  
+  <script>
+    function switchTab(tab) {
+      const chatFeed   = document.getElementById('chatFeed');
+      const queueFeed  = document.getElementById('queueFeed');
+      const peopleFeed = document.getElementById('peopleFeed');
+      const emojiRow   = document.getElementById('emojiRow');
+      const chatBar    = document.getElementById('chatInputBar');
+      const queueBar   = document.getElementById('queueInputBar');
+      const tabChat    = document.getElementById('tabChatBtn');
+      const tabQueue   = document.getElementById('tabQueueBtn');
+      const tabPeople  = document.getElementById('tabPeopleBtn');
+
+      // Reset all tabs
+      [tabChat, tabQueue, tabPeople].forEach(btn => {
+        if (btn) {
+          btn.classList.remove('active', 'text-main');
+          btn.classList.add('text-muted');
+        }
+      });
+      [chatFeed, queueFeed, peopleFeed].forEach(pane => {
+        if (pane) {
+          pane.classList.remove('d-flex');
+          pane.classList.add('d-none');
+          pane.style.display = 'none';
+        }
+      });
+
+      if (tab === 'chat') {
+        if (chatFeed) { chatFeed.classList.remove('d-none'); chatFeed.classList.add('d-flex'); chatFeed.style.display = 'flex'; }
+        if (emojiRow) emojiRow.style.display = 'flex';
+        if (chatBar)  { chatBar.classList.remove('d-none'); chatBar.classList.add('d-flex'); chatBar.style.display = 'flex'; }
+        if (queueBar) { queueBar.classList.remove('d-flex'); queueBar.classList.add('d-none'); }
+        if (tabChat)  { tabChat.classList.add('active', 'text-main'); tabChat.classList.remove('text-muted'); }
+      } else if (tab === 'queue') {
+        if (queueFeed) { queueFeed.classList.remove('d-none'); queueFeed.classList.add('d-flex'); queueFeed.style.display = 'flex'; }
+        if (emojiRow) emojiRow.style.display = 'none';
+        if (chatBar)  { chatBar.classList.remove('d-flex'); chatBar.classList.add('d-none'); chatBar.style.display = 'none'; }
+        if (queueBar) { queueBar.classList.remove('d-none'); queueBar.classList.add('d-flex'); }
+        if (tabQueue) { tabQueue.classList.add('active', 'text-main'); tabQueue.classList.remove('text-muted'); }
+        if (window.RoomSync && window.RoomSync.currentQueue) {
+          window.RoomSync.renderQueueTab(window.RoomSync.currentQueue);
+        }
+      } else if (tab === 'people') {
+        if (peopleFeed) { peopleFeed.classList.remove('d-none'); peopleFeed.classList.add('d-flex'); peopleFeed.style.display = 'flex'; }
+        if (emojiRow) emojiRow.style.display = 'none';
+        if (chatBar)  { chatBar.classList.remove('d-flex'); chatBar.classList.add('d-none'); chatBar.style.display = 'none'; }
+        if (queueBar) { queueBar.classList.remove('d-flex'); queueBar.classList.add('d-none'); }
+        if (tabPeople) { tabPeople.classList.add('active', 'text-main'); tabPeople.classList.remove('text-muted'); }
+      }
+    }
+
+    // Quick Queue Add Form
+    document.getElementById('btnQuickAddQueue')?.addEventListener('click', async () => {
+      const input = document.getElementById('quickQueueUrlInput');
+      const url = input?.value?.trim();
+      if (!url) return;
+      input.value = '';
+      if (window.showSyncToast) window.showSyncToast('Fetching video title...');
+      const meta = (window.resolveMediaMetadata) ? await window.resolveMediaMetadata(url) : { url, title: 'Video', mediaType: 'youtube' };
+      if (window.RoomSync?.socket) {
+        window.RoomSync.socket.emit('queue-add', {
+          url: meta.url,
+          title: meta.title,
+          duration: meta.duration || 180,
+          mediaType: meta.mediaType
+        });
+      }
+    });
+
+    // Room Settings Form Submission
+    // Settings Modal Show & Sync Listener
+    const settingsModalEl = document.getElementById('roomSettingsModal');
+    if (settingsModalEl) {
+      settingsModalEl.addEventListener('show.bs.modal', () => {
+        const isHost = Boolean(window.RoomSync && window.RoomSync.isHost);
+        const meta = (window.RoomSync && window.RoomSync.roomMeta) || {};
+        const fieldset = document.getElementById('roomSettingsFieldset');
+        const alertBox = document.getElementById('roomSettingsGuestAlert');
+        const saveBtn = document.getElementById('btnSaveRoomSettings');
+
+        if (alertBox) alertBox.classList.toggle('d-none', isHost);
+        if (fieldset) fieldset.disabled = !isHost;
+        if (saveBtn) saveBtn.classList.toggle('d-none', !isHost);
+
+        const vSel = document.getElementById('settingVisibility');
+        if (vSel && meta.visibility) vSel.value = meta.visibility;
+
+        const hostSync = document.getElementById('settingHostSyncLock');
+        if (hostSync) hostSync.checked = Boolean(meta.hostSyncLock);
+
+        const smooth = document.getElementById('settingSmoothCatchUp');
+        if (smooth) smooth.checked = Boolean(meta.smoothCatchUp !== false);
+
+        const voteSkip = document.getElementById('settingVoteSkipEnabled');
+        if (voteSkip) voteSkip.checked = Boolean(meta.voteSkipEnabled !== false);
+
+        const voteThresh = document.getElementById('settingVoteSkipThreshold');
+        if (voteThresh && meta.voteSkipThreshold) voteThresh.value = String(meta.voteSkipThreshold);
+
+        const allowG = document.getElementById('settingAllowGuests');
+        if (allowG) allowG.checked = Boolean(meta.allowGuests !== false);
+
+        const allowChat = document.getElementById('settingAllowGuestChat');
+        if (allowChat) allowChat.checked = Boolean(meta.allowGuestChat !== false);
+
+        const allowCtrl = document.getElementById('settingAllowGuestControl');
+        if (allowCtrl) allowCtrl.checked = Boolean(meta.allowGuestControl);
+      });
+    }
+
+    // Coordinated toggle between Host Sync Lock and Allow Guest Controls
+    document.getElementById('settingAllowGuestControl')?.addEventListener('change', (e) => {
+      if (e.target.checked) {
+        const hostSync = document.getElementById('settingHostSyncLock');
+        if (hostSync) hostSync.checked = false;
+      }
+    });
+    document.getElementById('settingHostSyncLock')?.addEventListener('change', (e) => {
+      if (e.target.checked) {
+        const allowCtrl = document.getElementById('settingAllowGuestControl');
+        if (allowCtrl) allowCtrl.checked = false;
+      }
+    });
+
+    document.getElementById('roomSettingsForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!window.RoomSync?.socket || !window.RoomSync?.isHost) {
+        alert('Only the room host can modify settings.');
+        return;
+      }
+      const hostSyncLock = document.getElementById('settingHostSyncLock').checked;
+      const allowGuests = document.getElementById('settingAllowGuests').checked;
+      const allowGuestChat = document.getElementById('settingAllowGuestChat').checked;
+      const allowGuestControl = document.getElementById('settingAllowGuestControl').checked;
+      const smoothCatchUp = document.getElementById('settingSmoothCatchUp')?.checked ?? true;
+      const visibility = document.getElementById('settingVisibility').value;
+      const passcode = document.getElementById('settingPasscode').value.trim();
+      const voteSkipEnabled = document.getElementById('settingVoteSkipEnabled')?.checked ?? true;
+      const voteSkipThreshold = parseInt(document.getElementById('settingVoteSkipThreshold')?.value || '50', 10);
+
+      window.RoomSync.socket.emit('update-room-settings', {
+        hostSyncLock,
+        allowGuests,
+        allowGuestChat,
+        allowGuestControl,
+        smoothCatchUp,
+        visibility,
+        passcode,
+        voteSkipEnabled,
+        voteSkipThreshold
+      });
+
+      const modalEl = document.getElementById('roomSettingsModal');
+      if (modalEl && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+        const modal = bootstrap.Modal.getInstance(modalEl);
+        if (modal) modal.hide();
+      }
+    });
+
+    // Stream Local File Modal Handlers
+    document.getElementById('srcUpload')?.addEventListener('click', () => {
+      const modalEl = document.getElementById('localFileSyncChoiceModal');
+      if (modalEl && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+      }
+    });
+
+    document.getElementById('localVideoFileInput')?.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      window._pendingLocalFile = file;
+      const infoBox = document.getElementById('localFileSelectedInfo');
+      const nameTxt = document.getElementById('localFileNameText');
+      const sizeTxt = document.getElementById('localFileSizeText');
+      if (nameTxt) nameTxt.textContent = file.name;
+      if (sizeTxt) sizeTxt.textContent = `${(file.size / (1024 * 1024)).toFixed(1)} MB (${file.type || 'video/mp4'})`;
+      if (infoBox) infoBox.classList.remove('d-none');
+    });
+
+    document.getElementById('btnStartLocalP2PStream')?.addEventListener('click', () => {
+      if (window._pendingLocalFile && window.RoomSync?.startLocalFileStream) {
+        window.RoomSync.startLocalFileStream(window._pendingLocalFile);
+      }
+    });
+
+    // Guest Local File Sync Prompt Modal Handler
+    document.getElementById('confirmLocalFileBtn')?.addEventListener('click', () => {
+      const fileInput = document.getElementById('guestPromptLocalFileInput');
+      if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+        alert('Please select a local video file from your computer.');
+        return;
+      }
+      const file = fileInput.files[0];
+      if (window.RoomSync) {
+        window.RoomSync.currentLocalFile = file;
+        const blobUrl = (typeof window.createTrackedObjectUrl === 'function') 
+          ? window.createTrackedObjectUrl(file) 
+          : URL.createObjectURL(file);
+        if (typeof window.loadMediaSource === 'function') {
+          window.loadMediaSource(blobUrl, 'local', `[Local] ${file.name}`);
+        }
+        if (typeof window.showSyncToast === 'function') {
+          window.showSyncToast(`Local file "${file.name}" linked and synced!`);
+        }
+      }
+      const modalEl = document.getElementById('localFileSyncModal');
+      if (modalEl && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+        const modal = bootstrap.Modal.getInstance(modalEl);
+        if (modal) modal.hide();
+      }
+    });
+  </script>
+</body>
+</html>

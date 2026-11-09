@@ -1,0 +1,24 @@
+{
+  "name": "unitogether",
+  "version": "1.0.0",
+  "description": "UniTogether - High-precision synchronized video watch party and collaborative study platform for university students.",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node backend/server.js",
+    "seed": "node backend/seed_sample_data.js",
+    "test": "node tests/adversarial-challenger-suite.js",
+    "test:all": "node backend/test_m2_sync_logic.js && node backend/test_m3_share_switching.js && node tests/m4-verification.js && node tests/test_user_reported_bugs_suite.js && node tests/test_tightened_corners.js && node tests/adversarial-challenger-suite.js && node tests/e2e-verification-suite.js"
+  },
+  "keywords": [
+    "watch-party",
+    "video-synchronization",
+    "webrtc",
+    "socketio",
+    "plyr",
+    "sqlite",
+    "study-together"
+  ],
+  "author": "UniTogether Team",
+  "license": "ISC"
+}

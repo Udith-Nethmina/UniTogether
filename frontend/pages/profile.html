@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Profile & Session History - UniTogether</title>
+  <meta name="description" content="Manage your UniTogether student profile, view past hosted watch parties, and download saved collaborative study notes.">
+  
+  <link rel="icon" type="image/png" href="../assets/images/Web site mainLogo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Bootstrap 5.3.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons 1.11.3 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- Font Awesome 6.5.1 -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <!-- UniTogether Design System Stylesheet -->
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="d-flex flex-column min-vh-100 bg-body">
+
+  <!-- Top Global Header Navbar -->
+  <header class="uni-navbar d-flex align-items-center justify-content-between px-3 px-md-4 sticky-top">
+    <div class="d-flex align-items-center gap-3">
+      <a href="../index.html" class="brand-wrapper" title="UniTogether Home">
+        <div class="brand-logo-badge">
+          <img src="../assets/images/Web site mainLogo.png" alt="UniTogether Logo">
+        </div>
+        <div class="brand-title">
+          <span class="uni-txt">Uni</span><span class="together-txt">Together</span>
+        </div>
+      </a>
+
+      <nav class="d-none d-md-flex align-items-center gap-1 ms-3">
+        <a href="rooms.html" class="nav-link-custom">
+          <i class="bi bi-compass"></i> Explore Hub
+        </a>
+        <a href="room.html" class="nav-link-custom">
+          <i class="bi bi-broadcast"></i> Live Watch Room
+        </a>
+        <a href="profile.html" class="nav-link-custom active">
+          <i class="bi bi-person-circle"></i> Student Profile
+        </a>
+      </nav>
+    </div>
+
+    <!-- Right Header Actions -->
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn-theme-toggle" id="themeToggleBtn" title="Toggle Light/Dark Mode" aria-label="Toggle Theme">
+        <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+      </button>
+
+      <a href="room.html" class="btn btn-sm btn-danger rounded-pill px-3 fw-bold shadow-sm d-flex align-items-center gap-1 btn-instant-room">
+        <i class="bi bi-play-circle-fill"></i> <span class="d-none d-sm-inline">Jump into Room</span>
+      </a>
+
+      <a href="../index.html" class="btn btn-sm btn-outline-light rounded-pill px-3 fw-bold ms-2" title="Log Out">
+        <i class="bi bi-box-arrow-right me-1"></i> <span class="d-none d-sm-inline">Log out</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Profile Main Content -->
+  <main class="container-xl py-4 flex-grow-1">
+
+    <!-- Profile Hero Card -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4" style="background: var(--bg-card); border: 1px solid var(--border-subtle) !important;">
+      <div style="height: 120px; background: var(--uni-crimson-gradient);"></div>
+      <div class="card-body p-4 pt-0 position-relative">
+        <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3" style="margin-top: -50px;">
+          
+          <!-- Avatar + Student Details -->
+          <div class="d-flex align-items-end gap-3 flex-wrap">
+            <div class="position-relative">
+              <img id="profileAvatarImg" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80" alt="Avatar" class="rounded-circle border border-4 border-white shadow" style="width: 100px; height: 100px; object-fit: cover;">
+              <button class="btn btn-sm btn-danger rounded-circle position-absolute bottom-0 end-0 p-1 shadow-sm d-flex align-items-center justify-content-center" style="width: 28px; height: 28px;" title="Upload new photo">
+                <i class="bi bi-camera-fill" style="font-size: 0.75rem;"></i>
+              </button>
+            </div>
+            <div>
+              <h2 class="fw-bold mb-1 text-main" id="profileNameDisplay">Student Profile</h2>
+              <p class="text-muted small mb-2" id="profileEmailFaculty">
+                <i class="bi bi-envelope me-1"></i> <span id="profileEmailText">student@university.ac.lk</span> &bull; <i class="bi bi-mortarboard me-1"></i> <span id="profileFacultyText">Faculty of Computing &amp; IT</span>
+              </p>
+              <div class="d-flex gap-2 flex-wrap">
+                <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill fw-bold px-3 py-1">🎓 Verified Student</span>
+                <span class="badge bg-warning bg-opacity-25 text-warning-emphasis rounded-pill fw-bold px-3 py-1">👑 Room Host</span>
+                <span class="badge bg-success bg-opacity-10 text-success rounded-pill fw-bold px-3 py-1">🟢 Online Now</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Statistics Counter -->
+          <div class="d-flex gap-3 text-center">
+            <div class="px-3 py-2 rounded-3 border" style="background: var(--bg-card-subtle); border-color: var(--border-subtle) !important;">
+              <div class="fs-4 fw-extrabold text-danger" id="statRoomsHosted">0</div>
+              <div class="text-muted fw-bold" style="font-size: 0.7rem; letter-spacing: 0.05em;">ROOMS HOSTED</div>
+            </div>
+            <div class="px-3 py-2 rounded-3 border" style="background: var(--bg-card-subtle); border-color: var(--border-subtle) !important;">
+              <div class="fs-4 fw-extrabold text-danger" id="statHoursStreamed">0</div>
+              <div class="text-muted fw-bold" style="font-size: 0.7rem; letter-spacing: 0.05em;">HOURS STREAMED</div>
+            </div>
+            <div class="px-3 py-2 rounded-3 border" style="background: var(--bg-card-subtle); border-color: var(--border-subtle) !important;">
+              <div class="fs-4 fw-extrabold text-danger" id="statSavedNotes">0</div>
+              <div class="text-muted fw-bold" style="font-size: 0.7rem; letter-spacing: 0.05em;">SAVED NOTES</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Nav Pills -->
+    <ul class="nav nav-pills mb-4 gap-2 flex-wrap" id="profileTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active rounded-pill px-4 fw-bold" id="tabHostedRoomsBtn" data-bs-toggle="pill" data-bs-target="#tabHostedRooms" type="button" role="tab" aria-selected="true">
+          <i class="bi bi-clock-history me-1"></i> Hosted Watch Parties
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link rounded-pill px-4 fw-bold" id="tabSavedNotesBtn" data-bs-toggle="pill" data-bs-target="#tabSavedNotes" type="button" role="tab" aria-selected="false">
+          <i class="bi bi-journal-text me-1"></i> Saved Study Notes (<span id="savedNotesTabCount">0</span>)
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link rounded-pill px-4 fw-bold" id="tabAccountSettingsBtn" data-bs-toggle="pill" data-bs-target="#tabAccountSettings" type="button" role="tab" aria-selected="false">
+          <i class="bi bi-gear-fill me-1"></i> Preferences & Security
+        </button>
+      </li>
+    </ul>
+
+    <!-- Tab Content Area -->
+    <div class="tab-content" id="profileTabsContent">
+      
+      <!-- Tab 1: Hosted Watch Parties History -->
+      <div class="tab-pane fade show active" id="tabHostedRooms" role="tabpanel" aria-labelledby="tabHostedRoomsBtn">
+        <div class="row g-3" id="hostedRoomsContainer">
+          <!-- Dynamically loaded from SQLite /api/users/profile -->
+          <div class="col-12 text-center py-4 text-muted small" id="hostedRoomsLoading">
+            <span class="spinner-border spinner-border-sm me-2" role="status"></span>Loading hosted watch parties...
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Saved Collaborative Notes -->
+      <div class="tab-pane fade" id="tabSavedNotes" role="tabpanel" aria-labelledby="tabSavedNotesBtn">
+        <div class="row g-3" id="savedNotesContainer">
+          <!-- Dynamically loaded from SQLite /api/users/profile -->
+          <div class="col-12 text-center py-4 text-muted small" id="savedNotesLoading">
+            <span class="spinner-border spinner-border-sm me-2" role="status"></span>Loading saved study notes...
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Account & Preferences -->
+      <div class="tab-pane fade" id="tabAccountSettings" role="tabpanel" aria-labelledby="tabAccountSettingsBtn">
+        <div class="card border rounded-4 shadow-sm p-4" style="background: var(--bg-card); border-color: var(--border-subtle) !important; max-width: 720px;">
+          <h5 class="fw-bold mb-3 text-main">Student Profile Settings</h5>
+          
+          <form id="profileUpdateForm">
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-bold text-main">Display Name</label>
+                <input type="text" class="form-control rounded-3" id="prefDisplayName" placeholder="Student Name" style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-main);">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold text-main">Student ID / Registration No.</label>
+                <input type="text" class="form-control rounded-3" id="prefStudentId" placeholder="e.g. IT12345678" readonly style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-muted);">
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold text-main">University / Campus</label>
+              <input type="text" class="form-control rounded-3" id="prefCampus" placeholder="Sri Lanka Institute of Information Technology (SLIIT)" readonly style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-muted);">
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold text-main">Default Stream Quality</label>
+              <select class="form-select rounded-3" id="prefStreamQuality" style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-main);">
+                <option value="1080" selected>1080p Full HD (Recommended)</option>
+                <option value="720">720p HD (Low Bandwidth Mode)</option>
+                <option value="480">480p SD</option>
+              </select>
+            </div>
+
+            <div class="form-check form-switch mb-4">
+              <input class="form-check-input" type="checkbox" id="prefEmailNotifs" checked>
+              <label class="form-check-label fw-bold text-main small" for="prefEmailNotifs">
+                Receive email reminders when classmates host study watch parties
+              </label>
+            </div>
+
+            <div class="pt-3 border-top d-flex justify-content-end gap-2" style="border-color: var(--border-subtle) !important;">
+              <button type="submit" class="btn btn-danger px-4 fw-bold rounded-pill shadow-sm">
+                Save Preferences
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Global App Toast Notification Container -->
+  <div class="app-toast-container" id="appToastContainer"></div>
+
+  <!-- Bootstrap 5.3.3 Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- UniTogether Client App Logic -->
+  <script src="../js/app.js"></script>
+</body>
+</html>
