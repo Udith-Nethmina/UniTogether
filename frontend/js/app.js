@@ -41,6 +41,37 @@ function isInsidePagesDir() {
   return p.includes('/pages/') || p.endsWith('/pages') || p.includes('/pages/index.html');
 }
 
+function normalizeRoomCodeOrLink(input) {
+  let candidate = String(input || '').trim();
+  if (!candidate) return '';
+
+  for (let depth = 0; depth < 3; depth++) {
+    const possibleUrl = /^www\./i.test(candidate) ? `https://${candidate}` : candidate;
+    if (/^(?:https?:\/\/|file:\/\/)/i.test(possibleUrl)) {
+      let inviteUrl;
+      try {
+        inviteUrl = new URL(possibleUrl);
+      } catch (error) {
+        return '';
+      }
+
+      const codeFromQuery = inviteUrl.searchParams.get('room') || inviteUrl.searchParams.get('code');
+      const codeFromPath = inviteUrl.pathname.match(/\/(?:room|rooms)\/([a-z0-9-]{3,24})\/?$/i);
+      candidate = String(codeFromQuery || (codeFromPath && codeFromPath[1]) || '').trim().replace(/[.,!?;:]+$/g, '');
+      if (!candidate) return '';
+      continue;
+    }
+
+    if (/^\d{3,8}$/.test(candidate)) candidate = `UNI-${candidate}`;
+    candidate = candidate.toUpperCase();
+    return /^[A-Z0-9-]{3,24}$/.test(candidate) ? candidate : '';
+  }
+
+  return '';
+}
+
+window.normalizeRoomCodeOrLink = normalizeRoomCodeOrLink;
+
 // Retrieve post-login return URL (redirects user back to previous page e.g. home)
 function getPostLoginRedirectUrl() {
   try {
@@ -733,12 +764,24 @@ function initAuthPage() {
   if (guestAccessForm) {
     guestAccessForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const nickname = document.getElementById('guestNickname').value.trim() || 'Guest_Student';
+      const nickname = document.getElementById('guestNickname').value.trim();
+      const studentId = document.getElementById('guestStudentId').value.trim();
       const isJoinMode = guestJoinGroup.style.display === 'block';
-      const joinCode = document.getElementById('guestJoinCode').value.trim() || 'UNI-8842';
+      const rawJoinCode = document.getElementById('guestJoinCode').value.trim();
+      const joinCode = isJoinMode ? normalizeRoomCodeOrLink(rawJoinCode) : 'UNI-8842';
+
+      if (!nickname || !studentId) {
+        showToast('Enter both your username and student ID to continue.', 'danger');
+        return;
+      }
+      if (isJoinMode && !joinCode) {
+        showToast('Enter a valid room code or paste a room invite link.', 'danger');
+        return;
+      }
 
       AppState.currentUser = {
         name: nickname,
+        studentId,
         email: `${nickname.toLowerCase()}@guest.unitogether.edu`,
         role: isJoinMode ? 'member' : 'host',
         avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&q=80',
@@ -832,9 +875,9 @@ function initHubPage() {
   // Join by Room Code
   if (joinBtn && searchInput) {
     joinBtn.addEventListener('click', () => {
-      const query = searchInput.value.trim().toUpperCase();
+      const query = normalizeRoomCodeOrLink(searchInput.value);
       if (!query) {
-        showToast('Please enter a room code or topic name to join.', 'warning');
+        showToast('Enter a valid room code or paste a room invite link.', 'warning');
         return;
       }
       showToast(`Connecting to room ${query}...`, 'success');
