@@ -104,6 +104,12 @@
           <span class="video-title" id="videoTitle">Connecting to room stream...</span>
         </div>
 
+        <!-- YouTube-Style Floating Volume HUD Indicator -->
+        <div class="yt-volume-hud" id="ytVolumeHud" aria-live="polite">
+          <i class="bi bi-volume-up-fill" id="ytVolumeHudIcon"></i>
+          <span id="ytVolumeHudText">100%</span>
+        </div>
+
         <!-- Top Corner Floating Active Speaker Island -->
         <div class="active-speaker-island" id="activeSpeakerIsland" title="Active Speaker Status">
           <div class="speaker-wave-box" id="speakerWaveBox">
@@ -183,10 +189,15 @@
             <i class="bi bi-skip-end-fill"></i>
           </button>
 
-          <!-- Volume / Mute -->
-          <button class="ctrl-btn" id="muteBtn" title="Mute/Unmute">
-            <i class="bi bi-volume-up-fill" id="volIcon"></i>
-          </button>
+          <!-- YouTube-Style Volume Controller -->
+          <div class="yt-volume-control d-flex align-items-center" id="ytVolumeControl">
+            <button class="ctrl-btn" id="muteBtn" title="Mute/Unmute (Shift+M)" aria-label="Mute/Unmute">
+              <i class="bi bi-volume-up-fill" id="volIcon"></i>
+            </button>
+            <div class="volume-slider-wrap" id="volumeSliderWrap">
+              <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" step="1" value="100" aria-label="Volume Slider">
+            </div>
+          </div>
 
           <!-- Microphone Toggle Button (Integrated into Player Controls Bar) -->
           <button class="ctrl-btn ctrl-mic-btn" id="ctrlMicBtn" title="Toggle Microphone (M)">
