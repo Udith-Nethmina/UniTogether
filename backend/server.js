@@ -1814,12 +1814,20 @@ io.on('connection', (socket) => {
   });
 
   // 2. Join Watch Party Room
-  socket.on('join-room', ({ roomCode, userUuid, nickname, isGuest, passcode, peerId }) => {
+  socket.on('join-room', ({ roomCode, userUuid, nickname, studentId, isGuest, passcode, peerId }) => {
     const code = (roomCode || 'UNI-8842').toUpperCase();
     if (!/^[A-Z0-9-]{3,24}$/.test(code)) {
       socket.emit('error-notice', { message: 'Invalid room code format.' });
       return;
     }
+
+    const cleanNickname = String(nickname || '').trim().slice(0, 32);
+    const cleanStudentId = String(studentId || '').trim().slice(0, 32);
+    if (!cleanNickname || !cleanStudentId) {
+      socket.emit('error-notice', { message: 'Username and student ID are required to join a room.' });
+      return;
+    }
+
     const roomState = getOrCreateRoomState(code);
 
     if (!roomState) {
@@ -1882,7 +1890,8 @@ io.on('connection', (socket) => {
     currentUserData = {
       socketId: socket.id,
       uuid: assignedUuid,
-      name: nickname || (isHost ? 'Host' : 'Student'),
+      name: cleanNickname,
+      studentId: cleanStudentId,
       isHost,
       isGuest: Boolean(isGuest),
       role: isHost ? 'host' : (isGuest ? 'guest' : 'student'),
