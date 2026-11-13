@@ -489,9 +489,23 @@ function initPlyrPlayer() {
   });
 
   p.on('volumechange', () => {
-    const volIcon = document.getElementById('volIcon');
-    if (volIcon) {
-      volIcon.className = (p.muted || p.volume === 0) ? 'bi bi-volume-mute-fill text-danger' : 'bi bi-volume-up-fill';
+    if (typeof RoomSync.handleExternalVolumeChange === 'function') {
+      RoomSync.handleExternalVolumeChange(p.volume, p.muted);
+    } else {
+      const volIcon = document.getElementById('volIcon');
+      if (volIcon) {
+        volIcon.className = (p.muted || p.volume === 0) ? 'bi bi-volume-mute-fill text-danger' : 'bi bi-volume-up-fill';
+      }
+    }
+  });
+
+  p.on('ready', () => {
+    if (typeof RoomSync.applyVolume === 'function') {
+      const savedVol = localStorage.getItem('unitogether_volume');
+      const savedMuted = localStorage.getItem('unitogether_muted');
+      const v = (savedVol !== null && !isNaN(parseFloat(savedVol))) ? parseFloat(savedVol) : 1.0;
+      const m = (savedMuted === 'true');
+      RoomSync.applyVolume(v, m, false);
     }
   });
 
@@ -607,6 +621,16 @@ function loadMediaSource(url, mediaType, title) {
 
   updateNowPlayingUI(title, mediaType, url);
   showSyncToast(`Loaded media: ${title || 'Video'}`);
+
+  // Re-apply user's saved volume setting across source changes
+  if (typeof RoomSync.applyVolume === 'function') {
+    const savedVol = localStorage.getItem('unitogether_volume');
+    const savedMuted = localStorage.getItem('unitogether_muted');
+    const v = (savedVol !== null && !isNaN(parseFloat(savedVol))) ? parseFloat(savedVol) : 1.0;
+    const m = (savedMuted === 'true');
+    setTimeout(() => { if (typeof RoomSync.applyVolume === 'function') RoomSync.applyVolume(v, m, false); }, 150);
+    setTimeout(() => { if (typeof RoomSync.applyVolume === 'function') RoomSync.applyVolume(v, m, false); }, 600);
+  }
 }
 
 function updateNowPlayingUI(title, mediaType, url) {
@@ -946,12 +970,12 @@ function resetControlsHideTimer(delay = 2500) {
 
   container.classList.remove('controls-hidden');
 
-  // Keep controls visible if user has an interactive menu or modal open
-  const openMenu = container.querySelector('.dropdown-menu.show') || container.querySelector('.modal.show');
+  // Keep controls visible if user has an interactive menu, modal, or volume slider interaction open
+  const openMenu = container.querySelector('.dropdown-menu.show') || container.querySelector('.modal.show') || container.querySelector('.yt-volume-control.is-active') || container.querySelector('.yt-volume-control:hover');
   if (openMenu) return;
 
   _controlsHideTimer = setTimeout(() => {
-    const activeMenu = container.querySelector('.dropdown-menu.show') || container.querySelector('.modal.show');
+    const activeMenu = container.querySelector('.dropdown-menu.show') || container.querySelector('.modal.show') || container.querySelector('.yt-volume-control.is-active') || container.querySelector('.yt-volume-control:hover');
     if (activeMenu) return;
     container.classList.add('controls-hidden');
   }, delay);

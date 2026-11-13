@@ -1545,6 +1545,144 @@ select.input-custom {
   background: rgba(255, 255, 255, 0.15);
 }
 
+/* ==========================================================================
+   YouTube-Style Dynamic Volume Controller & HUD
+   ========================================================================== */
+.yt-volume-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+}
+
+.volume-slider-wrap {
+  display: inline-flex;
+  align-items: center;
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  margin: 0;
+  transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease, margin 0.22s ease;
+  height: 100%;
+}
+
+/* Expand smoothly on container hover, focus within, or active dragging */
+.yt-volume-control:hover .volume-slider-wrap,
+.yt-volume-control:focus-within .volume-slider-wrap,
+.yt-volume-control.is-active .volume-slider-wrap,
+.volume-slider-wrap.is-active {
+  width: 62px;
+  opacity: 1;
+  pointer-events: auto;
+  margin-left: 3px;
+  margin-right: 6px;
+}
+
+/* YouTube Volume Track Bar */
+.volume-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  outline: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  background: linear-gradient(to right, #ffffff var(--vol-fill, 100%), rgba(255, 255, 255, 0.28) var(--vol-fill, 100%));
+  transition: height 0.12s ease;
+}
+
+.yt-volume-control:hover .volume-slider,
+.yt-volume-control.is-active .volume-slider,
+.volume-slider:active {
+  height: 5px;
+}
+
+/* WebKit Slider Thumb (Circle Handle) */
+.volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.volume-slider:hover::-webkit-slider-thumb,
+.volume-slider:active::-webkit-slider-thumb {
+  transform: scale(1.25);
+}
+
+/* Firefox Slider Thumb */
+.volume-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.volume-slider:hover::-moz-range-thumb,
+.volume-slider:active::-moz-range-thumb {
+  transform: scale(1.25);
+}
+
+.volume-slider::-moz-range-track {
+  background: transparent;
+  border: none;
+}
+
+/* YouTube Floating Volume HUD Overlay (Centered at top of video) */
+.yt-volume-hud {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-6px) scale(0.92);
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 24px;
+  padding: 6px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  z-index: 45;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.yt-volume-hud.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+@media (max-width: 576px) {
+  .yt-volume-control:hover .volume-slider-wrap,
+  .yt-volume-control:focus-within .volume-slider-wrap,
+  .yt-volume-control.is-active .volume-slider-wrap {
+    width: 44px;
+    margin-left: 2px;
+    margin-right: 3px;
+  }
+}
+
 .time-txt {
   color: rgba(255, 255, 255, 0.85);
   font-size: 0.75rem;
