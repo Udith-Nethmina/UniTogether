@@ -3724,20 +3724,34 @@ function setupUIEventListeners() {
   async function submitMediaUrl() {
     if (!pasteInput) return;
     const url = pasteInput.value.trim();
-    if (!url) return;
+    if (!url) {
+      showSyncToast('Please paste a video URL first.', 'warning');
+      return;
+    }
     pasteInput.value = '';
 
     showSyncToast('Analyzing video URL...');
-    const meta = await resolveMediaMetadata(url);
+    let meta;
+    try {
+      meta = await resolveMediaMetadata(url);
+    } catch (e) {
+      meta = { url, title: 'Video', mediaType: url.includes('.m3u8') ? 'hls' : 'direct' };
+    }
 
-    RoomSync.socket.emit('playback-control', {
-      action: 'change-media',
-      url: meta.url,
-      title: meta.title,
-      mediaType: meta.mediaType,
-      time: 0
-    });
-    showSyncToast(`Switched stream: "${meta.title}"`);
+    // Always load locally first so playback starts immediately
+    loadMediaSource(meta.url, meta.mediaType, meta.title);
+
+    // Broadcast to room if socket is connected
+    if (RoomSync.socket && RoomSync.socket.connected) {
+      RoomSync.socket.emit('playback-control', {
+        action: 'change-media',
+        url: meta.url,
+        title: meta.title,
+        mediaType: meta.mediaType,
+        time: 0
+      });
+    }
+    showSyncToast(`▶ Playing: "${meta.title}"`);
   }
 
   if (pasteInput) {
